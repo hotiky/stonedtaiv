@@ -112,7 +112,7 @@ export default {
         var password = this.$route.query.password;
         if (username && password) {
             this.loading = true;
-            var form = { userName: atob(decodeURIComponent(username)), userPwd: atob(decodeURIComponent(password)) };
+            var form = { userName: atob(decodeURIComponent(username)), passWord: atob(decodeURIComponent(password)) };
             login(form).then(res => {
                 // console.log(res)
                 this.loading = false;
@@ -150,7 +150,7 @@ export default {
             this.$refs["loginForm"].validate((valid) => {
                 if (valid) {
                     this.loading = true;
-                    var form = { userName: this.form.username, userPwd: this.form.password };
+                    var form = { userName: this.form.username, passWord: this.form.password };
                     login(form).then(res => {
                         // console.log(res)
                         this.loading = false;
