@@ -56,6 +56,12 @@
                         <span>算法管理</span>
                     </template>
                 </el-menu-item>
+                <el-menu-item index="6">
+                    <template slot="title">
+                        <i class="el-icon-menu"></i>
+                        <span>监控大屏</span>
+                    </template>
+                </el-menu-item>
             </el-menu>
         </div>
         <div id="main">
@@ -145,6 +151,12 @@ export default {
                 this.$router.push("/access");
             } else if (key == "5") {
                 this.$router.push("/algorithm");
+            } else if (key == "6") {
+
+                const userId = localStorage.getItem("userId");
+                console.log(userId);
+                // window.open(baseURL.split("/api")[0] + "/screen/dataView?userId=" + userId);
+
             }
         },
         gotoGitee() {

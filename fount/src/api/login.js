@@ -11,7 +11,7 @@ export function login(data) {
 export function logout() {
   return instance({
     url: "/user/logout",
-    method: "get",
+    method: "post",
   });
 }
 

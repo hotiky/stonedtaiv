@@ -159,6 +159,8 @@ export default {
                                 message: '登录成功',
                                 type: 'success'
                             });
+                            console.log(res.data.userId);
+                            localStorage.setItem("userId", res.data.userId);
                             localStorage.setItem("Authorization", res.data.token);
                             localStorage.setItem("permissions", res.data.permissions);
 
