@@ -82,7 +82,7 @@ export function createVideoDeviceGroup(data) {
 //编辑摄像头分组
 export function updateVideoDeviceGroup(data) {
   return instance({
-    url: "/sterams/updateGroup",
+    url: `/cameragroup/update/${data.id}`,
     method: "get",
     params: data,
   });

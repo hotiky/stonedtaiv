@@ -504,7 +504,7 @@ export default {
                             this.dialogLoading = false;
                         })
                     } else {
-                        var form = { groupId: this.checkedGroupId, groupName: this.groupForm.groupName };
+                        var form = { id: this.checkedGroupId, groupName: this.groupForm.groupName };
                         updateVideoDeviceGroup(form).then(res => {
                             if (res.code == 200) {
                                 this.$message({
