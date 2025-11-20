@@ -3,7 +3,7 @@ import instance from "@/utils/intercept";
 //摄像头列表
 export function getVideoDevice() {
   return instance({
-    url: "/boards/location",
+    url: "/cameragroup",
     method: "get",
   });
 }
@@ -73,8 +73,8 @@ export function getVideoDeviceGroup(data) {
 //添加摄像头分组
 export function createVideoDeviceGroup(data) {
   return instance({
-    url: "/sterams/addgroups",
-    method: "get",
+    url: "/cameragroup",
+    method: "post",
     params: data,
   });
 }

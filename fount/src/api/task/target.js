@@ -19,7 +19,7 @@ export function getCameraList() {
 //监测任务列表
 export function getTaskList(data) {
   return instance({
-    url: "/tasks/gettasklist",
+    url: "/createdetectiontask/gettasklist",
     method: "get",
     params: data,
   });
