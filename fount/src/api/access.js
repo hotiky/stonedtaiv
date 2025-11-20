@@ -75,7 +75,7 @@ export function createVideoDeviceGroup(data) {
   return instance({
     url: "/cameragroup",
     method: "post",
-    params: data,
+    data: data,
   });
 }
 
