@@ -529,7 +529,7 @@ export default {
                 type: 'info'
             }).then(() => {
                 this.loadingMenu = true;
-                deleteVideoDeviceGroup({ groupId: row.groupId }).then(res => {
+                deleteVideoDeviceGroup({ id: row.groupId }).then(res => {
                     if (res.code == 200) {
                         this.$message({
                             type: 'success',

@@ -91,9 +91,8 @@ export function updateVideoDeviceGroup(data) {
 //删除摄像头分组
 export function deleteVideoDeviceGroup(data) {
   return instance({
-    url: "/sterams/deleteCameraGroup",
+    url: `/cameragroup/delete/${data.id}`,
     method: "get",
-    params: data,
   });
 }
 
