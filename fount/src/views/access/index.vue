@@ -404,9 +404,9 @@ export default {
                             var obj = {};
                             obj.id = item.id;
                             obj.label = item.groupName;
-                            obj.groupId = item.groupId;
+                            obj.groupId = item.id; // 修复：使用item.id代替不存在的item.groupId
                             var children = [];
-                            if (item.cameras != undefined) {
+                            if (item.cameras && Array.isArray(item.cameras)) {
                                 item.cameras.forEach(child => {
                                     children.push({ id: child.id, label: child.cameraLocation, cameraId: child.cameraId, videoStreaming: child.videoStreaming, cameraStatus: child.cameraStatus, gId: item.id });
                                 })
@@ -431,7 +431,9 @@ export default {
         getVideoList(cameraId) {
             this.loadingTable = true;
             this.deviceList = [];
-            getVideoList({ groupId: this.params.groupId }).then(res => {
+            // 修复：如果提供了cameraId，则传递cameraId参数
+            const params = cameraId ? { cameraId } : { groupId: this.params.groupId };
+            getVideoList(params).then(res => {
                 if (res.code == 200) {
                     console.log(111, res)
 
