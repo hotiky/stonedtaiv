@@ -612,14 +612,19 @@ export default {
                 }
 
                 if (results[1].code == 200) {
-                    if (Object.keys(results[1].data).length > 0) {
-                        this.deviceForm.location = results[1].data.cameraLocation;
-                        this.cameraGroupList.forEach(item => {
-                            if (results[1].data.groupName == item.label) {
-                                this.deviceForm.group = item.value;
-                            }
-                        })
-                        this.deviceForm.videoStreaming = results[1].data.videoStreaming;
+                    const deviceData = results[1].data;
+                    if (Object.keys(deviceData).length > 0) {
+                        // 回写摄像头点位
+                        this.deviceForm.location = deviceData.cameraLocation;
+                        
+                        // 回写摄像头分组（根据groupName匹配group ID）
+                        const matchedGroup = this.cameraGroupList.find(item => item.label === deviceData.groupName);
+                        if (matchedGroup) {
+                            this.deviceForm.group = matchedGroup.value;
+                        }
+                        
+                        // 回写视频流地址
+                        this.deviceForm.videoStreaming = deviceData.videoStreaming;
                     }
                 }
             }).finally(() => {
