@@ -3,7 +3,7 @@ import instance from "@/utils/intercept";
 //摄像头列表
 export function getVideoDevice() {
   return instance({
-    url: "/cameragroup",
+    url: "/sterams/getCameralistGroup",
     method: "get",
   });
 }
