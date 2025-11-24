@@ -594,7 +594,7 @@ export default {
             this.loadingTable = true;
             this.cameraGroupList = [];
 
-            var requests = [getAllVideoDeviceGroup(), getVideoDeviceDetail({ cameraId: row.cameraId })];
+            var requests = [getAllVideoDeviceGroup(), getVideoDeviceDetail({ id: row.id })];
             Promise.all(requests).then(results => {
                 this.deviceDialogVisible = true;
                 this.$nextTick(() => {
