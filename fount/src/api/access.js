@@ -56,7 +56,7 @@ export function updateVideoDevice(data) {
 //摄像头分组(不分页)
 export function getAllVideoDeviceGroup() {
   return instance({
-    url: "/sterams/getgroups",
+    url: "/sterams/allcameragroup",
     method: "get",
   });
 }

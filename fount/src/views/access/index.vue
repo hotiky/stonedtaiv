@@ -567,7 +567,7 @@ export default {
                 if (results[0].code == 200) {
                     if (results[0].data.length > 0) {
                         results[0].data.forEach(item => {
-                            this.cameraGroupList.push({ label: item.groupName, value: item.id })
+                            this.cameraGroupList.push({ label: item.groupName, value: item.groupId })
                         })
                     }
                 }
@@ -601,7 +601,7 @@ export default {
                 if (results[0].code == 200) {
                     if (results[0].data.length > 0) {
                         results[0].data.forEach(item => {
-                            this.cameraGroupList.push({ label: item.groupName, value: item.id })
+                            this.cameraGroupList.push({ label: item.groupName, value: item.groupId })
                         })
                     }
                 }
