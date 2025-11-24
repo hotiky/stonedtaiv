@@ -589,7 +589,7 @@ export default {
             if (this.$refs.deviceForm !== undefined) {
                 this.$refs.deviceForm.resetFields();
             }
-            this.checkedDeviceId = row.cameraId;
+            this.checkedDeviceId = row.id;
             this.deviceTitle = "编辑监控设备";
             this.loadingTable = true;
             this.cameraGroupList = [];
@@ -669,7 +669,8 @@ export default {
                             this.dialogLoading = false;
                         })
                     } else {
-                        form.cameraId = this.checkedDeviceId;
+
+                        form.id = this.checkedDeviceId;
                         updateVideoDevice(form).then(res => {
                             if (res.code == 200) {
                                 this.$message({
