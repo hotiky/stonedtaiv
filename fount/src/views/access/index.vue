@@ -617,11 +617,8 @@ export default {
                         // 回写摄像头点位
                         this.deviceForm.location = deviceData.cameraLocation;
                         
-                        // 回写摄像头分组（根据groupName匹配group ID）
-                        const matchedGroup = this.cameraGroupList.find(item => item.label === deviceData.groupName);
-                        if (matchedGroup) {
-                            this.deviceForm.group = matchedGroup.value;
-                        }
+                        // 回写摄像头分组
+                        this.deviceForm.group = deviceData.cameraGroup;
                         
                         // 回写视频流地址
                         this.deviceForm.videoStreaming = deviceData.videoStreaming;
