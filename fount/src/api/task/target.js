@@ -11,7 +11,7 @@ export function getAllAlgorithm() {
 //监控点位列表
 export function getCameraList() {
   return instance({
-    url: "/boards/location",
+    url: "/sterams/getCameralistGroup",
     method: "get",
   });
 }
