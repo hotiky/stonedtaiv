@@ -390,24 +390,34 @@ export default {
             Promise.all(requests).then(results => {
                 // console.log(results);
                 if (results[0].code == 200) {
-                    if (results[0].data.length > 0) {
-                        results[0].data.forEach(item => {
-                            var obj = { label: item.groupName, value: item.groupName };
-                            var children = [];
-                            item.cameras.forEach(child => {
-                                var childObj = { label: child.cameraLocation, value: child.zlmId, streamUrl: child.zlmUrl };
-                                if (child.cameraStatus != undefined) {
-                                    childObj.status = child.cameraStatus;
-                                }
-                                if (child.videoScale != undefined) {
-                                    childObj.videoScale = child.videoScale;
-                                }
-                                children.push(childObj);
-                            });
-                            obj.children = children;
-                            this.locationList.push(obj);
+                    // 检查data是否为数组，如果不是则包装成数组
+                    const cameraData = Array.isArray(results[0].data) ? results[0].data : [results[0].data];
+                    if (cameraData.length > 0) {
+                        // 按摄像头分组（这里使用默认分组名称"默认分组"，可以根据实际情况调整）
+                        const groupedCameras = {"默认分组": []};
+                        
+                        cameraData.forEach(camera => {
+                            // 直接处理单个摄像头数据
+                            var childObj = { 
+                                label: camera.cameraLocation, 
+                                value: camera.zlmId, 
+                                streamUrl: camera.zlmUrl 
+                            };
+                            if (camera.cameraStatus != undefined) {
+                                childObj.status = camera.cameraStatus;
+                            }
+                            if (camera.videoScale != undefined) {
+                                childObj.videoScale = camera.videoScale;
+                            }
+                            groupedCameras["默认分组"].push(childObj);
                         });
-
+                        
+                        // 构建locationList
+                        for (const groupName in groupedCameras) {
+                            var obj = { label: groupName, value: groupName };
+                            obj.children = groupedCameras[groupName];
+                            this.locationList.push(obj);
+                        }
 
                         for (let i = 0; i < this.locationList.length; i++) {
                             const cameraList = this.locationList[i].children;

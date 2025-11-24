@@ -43,7 +43,7 @@ export function getLastMonthAlarmTrend() {
 //监控设备列表
 export function getMonitorDevice() {
   return instance({
-    url: "/boards/location",
+    url: "/sterams/location",
     method: "get",
   });
 }
