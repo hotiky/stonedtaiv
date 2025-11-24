@@ -41,11 +41,11 @@
                     }}
                     </div>
                     <div class="desciription" :title="item.modelExplain">{{ item.modelExplain }}</div>
-                    <div class="source" v-if="item.aiModel.modelSource">
+                    <div class="source" v-if="item.aiModel && item.aiModel.modelSource !== undefined">
                         <el-tag type="info" size="mini" v-if="item.aiModel.modelSource == 0">系统默认</el-tag>
                         <el-tag size="mini" v-else>用户上传</el-tag>
                     </div>
-                    <div class="action" v-if="item.aiModel.modelSource && item.aiModel.modelSource == 1">
+                    <div class="action" v-if="item.aiModel && item.aiModel.modelSource === 1">
                         <div class="status"></div>
                         <div class="more">
                             <el-dropdown size="small" @command="handleCommand($event, item)">
