@@ -342,7 +342,7 @@ export default {
             // console.log(data, node)
             if (data.children) {
                 this.activeDeviceId = "";
-                this.params.gId = data.id;
+                this.params.groupId = data.groupId;
                 this.params.pageNum = 1;
                 this.getVideoList();
             } else {
@@ -430,7 +430,7 @@ export default {
         getVideoList(cameraId) {
             this.loadingTable = true;
             this.deviceList = [];
-            getVideoList({ gId: this.params.gId }).then(res => {
+            getVideoList({ groupId: this.params.groupId }).then(res => {
                 if (res.code == 200) {
                     this.totalCount = res.count;
                     this.deviceList = res.data;

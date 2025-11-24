@@ -11,7 +11,8 @@ export function getVideoDevice() {
 //摄像头视频画面列表
 export function getVideoList(data) {
   return instance({
-    url: "/sterams/getvideolist",
+    // url: "/sterams/getvideolist",
+    url: "/sterams/getvideolistgroup",
     method: "get",
     params: data,
   });
