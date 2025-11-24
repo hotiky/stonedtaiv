@@ -28,7 +28,7 @@ export function getTaskList(data) {
 //监测任务详情
 export function getTaskDetail(data) {
   return instance({
-    url: "/tasks/getDetectionTask",
+    url: "/createdetectiontask/getDetectionTask",
     method: "get",
     params: data,
   });
@@ -73,7 +73,7 @@ export function pauseTask(data) {
 //删除目标检测任务
 export function deleteTask(data) {
   return instance({
-    url: "/tasks/deletetask",
+    url: "/createdetectiontask/deletetask",
     method: "get",
     params: data,
   });

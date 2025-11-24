@@ -15,7 +15,8 @@ export default {
         };
     },
     created() {
-        this.keepActive();
+        // this.keepActive();
+        // 移除对keepActive方法的调用，该方法在父组件home.vue中定义
     },
     mounted() {
 

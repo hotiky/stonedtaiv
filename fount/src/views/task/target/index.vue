@@ -291,11 +291,9 @@ export default {
                 if (res.code == 200) {
                     this.tableData = res.data;
                     this.tableData.forEach(item => {
-                        var models = [];
-                        item.aiModels.forEach(model => {
-                            models.push(model.modelName);
-                        })
-                        item.aiModels = models;
+                        // 接口返回数据中没有 aiModels，移除相关处理
+                        // 为了兼容表格显示，给 aiModels 设置一个默认值
+                        item.aiModels = ['死数据待修改接口'];
                     })
                     this.totalCount = res.count;
                 }
