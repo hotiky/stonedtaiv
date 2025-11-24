@@ -11,8 +11,8 @@ export function getDeviceStatus() {
 //预警数据统计
 export function getStatistics() {
   return instance({
-    url: "/radis/returnmsg",
-    method: "get",
+    url: "/warningTable/getcountforday",
+    method: "post",
   });
 }
 

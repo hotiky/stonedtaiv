@@ -397,6 +397,7 @@ export default {
             this.treeData = [];
             getVideoDevice().then(res => {
                 if (res.code == 200) {
+                    console.log(res.data);
                     var deviceList = res.data;
                     if (deviceList.length > 0) {
                         deviceList.forEach(item => {
@@ -432,6 +433,8 @@ export default {
             this.deviceList = [];
             getVideoList({ groupId: this.params.groupId }).then(res => {
                 if (res.code == 200) {
+                    console.log(111, res)
+
                     this.totalCount = res.count;
                     this.deviceList = res.data;
                     this.deviceList.forEach(item => {
