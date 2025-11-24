@@ -696,7 +696,8 @@ export default {
                 type: 'info'
             }).then(() => {
                 this.loadingTable = true;
-                deleteVideoDevice({ cameraId: row.cameraId }).then(res => {
+                console.log(111, row)
+                deleteVideoDevice({ id: row.id }).then(res => {
                     if (res.code == 200) {
                         this.$message({
                             type: 'success',
