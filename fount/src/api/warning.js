@@ -102,3 +102,13 @@ export function getFaceDetectWarningDetail(data) {
     data,
   });
 }
+
+
+//删除目标检测预警事件
+export function deleteTargetDetectWarning(data) {
+  return instance({
+    url: "/warningTable/deleteByIds",
+    method: "post",
+    data,
+  });
+}

@@ -43,7 +43,7 @@
                                 <div class="checkbox-group" v-for="(item, index) in loactionList" :key="index">
                                     <el-checkbox v-model="item.checked" @change="handleLocationChange($event, index)">{{
                                         item.label
-                                        }}</el-checkbox>
+                                    }}</el-checkbox>
                                     <span class="warning-count">{{ item.value }}</span>
                                 </div>
                                 <el-empty description="暂无数据" v-if="loactionList.length == 0"></el-empty>
@@ -135,7 +135,7 @@
                     <div class="result-item">
                         <span class="result-item-key">预警时间：</span>
                         <span class="result-item-value">{{ alarmInfo.alertTime ? alarmInfo.alertTime.slice(0, 16) : ""
-                            }}</span>
+                        }}</span>
                     </div>
                     <div class="result-item">
                         <span class="result-item-key">告警级别：</span>
@@ -159,7 +159,7 @@
 </template>
 
 <script>
-import { getWarningEvent, getAllAlgorithm, getAllLocations, getWarningEventDetail, getTextDetectLocations, getTextDetectWarning, getTextDetectWarningDetail, getFaceDetectLocations, getFaceDetectWarning, getFaceDetectWarningDetail } from "@/api/warning";
+import { deleteTargetDetectWarning, getWarningEvent, getAllAlgorithm, getAllLocations, getWarningEventDetail, getTextDetectLocations, getTextDetectWarning, getTextDetectWarningDetail, getFaceDetectLocations, getFaceDetectWarning, getFaceDetectWarningDetail } from "@/api/warning";
 import baseURL from "@/utils/request";
 export default {
     components: {},
@@ -552,12 +552,106 @@ export default {
             this.getWarningEvent();
         },
         cancelCheckedAllEvent() {
+            this.dataList.forEach(item => {
+                item.checked = false;
+            })
             this.checkedAll = false;
             this.multipleSelection = [];
         },
         checkedAllEvent() {
             this.checkedAll = true;
-            // this.multipleSelection = this.tableData;
+            this.dataList.forEach(item => {
+                item.checked = true;
+                this.multipleSelection.push(item.id);
+            })
+        },
+        handleCheckboxChange() {
+            this.multipleSelection = [];
+            this.dataList.forEach(item => {
+                if (item.checked) {
+                    if (this.gatherSearch) {
+                        item.warnings.forEach(data => {
+                            this.multipleSelection.push(data.id);
+                        })
+                    } else {
+                        this.multipleSelection.push(item.id);
+                    }
+                }
+            })
+        },
+
+        batchDeleteWarning() {
+            this.$confirm('确定要批量删除这些告警事件吗？', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(() => {
+                this.tableLoading = true;
+                if (this.detectTypePicker == 1) {
+                    deleteTargetDetectWarning({ ids: this.multipleSelection }).then(res => {
+                        if (res.code == 200) {
+                            this.$message({
+                                type: 'success',
+                                message: this.$tLang('message.delete_success')
+                            });
+                            if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
+                                this.params.pageNum--;
+                            }
+                            this.getWarningEvent();
+                            this.initFilterParams();
+                        }
+                    }).catch(() => {
+                        this.tableLoading = false;
+                    })
+                } else if (this.detectTypePicker == 2) {
+                    deleteTextDetectWarning({ ids: this.multipleSelection }).then(res => {
+                        if (res.code == 200) {
+                            this.$message({
+                                type: 'success',
+                                message: this.$tLang('message.delete_success')
+                            });
+                            if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
+                                this.params.pageNum--;
+                            }
+                            this.getWarningEvent();
+                        }
+                    }).catch(() => {
+                        this.tableLoading = false;
+                    })
+                } else if (this.detectTypePicker == 3) {
+                    deleteFaceDetectWarning({ ids: this.multipleSelection }).then(res => {
+                        if (res.code == 200) {
+                            this.$message({
+                                type: 'success',
+                                message: this.$tLang('message.delete_success')
+                            });
+                            if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
+                                this.params.pageNum--;
+                            }
+                            this.getWarningEvent();
+                        }
+                    }).catch(() => {
+                        this.tableLoading = false;
+                    })
+                } else if (this.detectTypePicker == 5) {
+                    let formData = new FormData();
+                    formData.append("taskIds", this.multipleSelection);
+                    deleteTrackDetectWarning(formData).then(res => {
+                        if (res.code == 200) {
+                            this.$message({
+                                type: 'success',
+                                message: this.$tLang('message.delete_success')
+                            });
+                            if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
+                                this.params.pageNum--;
+                            }
+                            this.getWarningEvent();
+                        }
+                    }).catch(() => {
+                        this.tableLoading = false;
+                    })
+                }
+            })
         },
     }
 };
