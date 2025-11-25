@@ -43,7 +43,7 @@
                                 <div class="checkbox-group" v-for="(item, index) in loactionList" :key="index">
                                     <el-checkbox v-model="item.checked" @change="handleLocationChange($event, index)">{{
                                         item.label
-                                    }}</el-checkbox>
+                                        }}</el-checkbox>
                                     <span class="warning-count">{{ item.value }}</span>
                                 </div>
                                 <el-empty description="暂无数据" v-if="loactionList.length == 0"></el-empty>
@@ -64,6 +64,15 @@
                     <div class="statistics">
                         <div class="search-total">共有<span class="total-count">{{ totalCount }}</span>条告警事件</div>
                     </div>
+
+                    <div class="right-btns">
+                        <el-button type="primary" icon="el-icon-circle-check" size="small" v-if="checkedAll"
+                            @click="cancelCheckedAllEvent">取消全选</el-button>
+                        <el-button type="primary" icon="el-icon-circle-close" size="small" v-else
+                            @click="checkedAllEvent">全部选中</el-button>
+                        <el-button type="danger" icon="el-icon-delete" size="small"
+                            :disabled="multipleSelection.length == 0" @click="batchDeleteWarning">批量删除</el-button>
+                    </div>
                 </div>
 
                 <div class="search-result" v-loading="tableLoading">
@@ -71,6 +80,11 @@
                         <div class="image-item" v-for="(item, index) in dataList" :key="index" @click="viewVideo(item)">
                             <div class="image">
                                 <img :src="item.capturedImage" alt="">
+
+
+                                <div class="checkbox" @click.stop>
+                                    <el-checkbox v-model="item.checked" @change="handleCheckboxChange"></el-checkbox>
+                                </div>
                             </div>
                             <div class="position">
                                 <span class="text-gray label">摄像头点位：</span>
@@ -121,7 +135,7 @@
                     <div class="result-item">
                         <span class="result-item-key">预警时间：</span>
                         <span class="result-item-value">{{ alarmInfo.alertTime ? alarmInfo.alertTime.slice(0, 16) : ""
-                        }}</span>
+                            }}</span>
                     </div>
                     <div class="result-item">
                         <span class="result-item-key">告警级别：</span>
@@ -189,6 +203,8 @@ export default {
                 capturedVideo: "",
                 monitoringTask: ""
             },
+            checkedAll: false,
+            multipleSelection: [],
         };
     },
     created() {
@@ -535,6 +551,14 @@ export default {
             this.params.pageNum = val;
             this.getWarningEvent();
         },
+        cancelCheckedAllEvent() {
+            this.checkedAll = false;
+            this.multipleSelection = [];
+        },
+        checkedAllEvent() {
+            this.checkedAll = true;
+            // this.multipleSelection = this.tableData;
+        },
     }
 };
 </script>
@@ -766,6 +790,25 @@ export default {
                             }
                         }
                     }
+
+
+                    .checkbox {
+                        position: absolute;
+                        left: 10px;
+                        top: 10px;
+
+                        ::v-deep .el-checkbox__inner {
+                            width: 16px;
+                            height: 16px;
+
+                            &::after {
+                                width: 4px;
+                                left: 5px;
+                                top: 2px;
+                            }
+                        }
+                    }
+
                 }
 
                 .position,
