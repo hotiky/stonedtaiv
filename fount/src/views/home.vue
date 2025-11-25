@@ -56,12 +56,12 @@
                         <span>算法管理</span>
                     </template>
                 </el-menu-item>
-                <el-menu-item index="6">
+                <!-- <el-menu-item index="6">
                     <template slot="title">
                         <i class="el-icon-menu"></i>
                         <span>监控大屏</span>
                     </template>
-                </el-menu-item>
+                </el-menu-item> -->
             </el-menu>
         </div>
         <div id="main">
