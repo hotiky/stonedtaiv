@@ -592,7 +592,7 @@ export default {
                         if (res.code == 200) {
                             this.$message({
                                 type: 'success',
-                                message: this.$tLang('message.delete_success')
+                                message: '删除成功'
                             });
                             if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
                                 this.params.pageNum--;
@@ -608,7 +608,7 @@ export default {
                         if (res.code == 200) {
                             this.$message({
                                 type: 'success',
-                                message: this.$tLang('message.delete_success')
+                                message:'删除成功'
                             });
                             if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
                                 this.params.pageNum--;
@@ -623,7 +623,7 @@ export default {
                         if (res.code == 200) {
                             this.$message({
                                 type: 'success',
-                                message: this.$tLang('message.delete_success')
+                                message: '删除成功'
                             });
                             if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
                                 this.params.pageNum--;
@@ -640,7 +640,7 @@ export default {
                         if (res.code == 200) {
                             this.$message({
                                 type: 'success',
-                                message: this.$tLang('message.delete_success')
+                                message: '删除成功'
                             });
                             if (this.params.pageNum > 1 && this.dataList.length == this.multipleSelection.length) {
                                 this.params.pageNum--;
