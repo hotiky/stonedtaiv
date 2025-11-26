@@ -2,8 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/yolov11.iml" filepath="$PROJECT_DIR$/.idea/yolov11.iml" />
-      <module fileurl="file://$PROJECT_DIR$/../../pythonDome/yolovtrack/.idea/yolovtrack.iml" filepath="$PROJECT_DIR$/../../pythonDome/yolovtrack/.idea/yolovtrack.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/python.iml" filepath="$PROJECT_DIR$/.idea/python.iml" />
     </modules>
   </component>
 </project>

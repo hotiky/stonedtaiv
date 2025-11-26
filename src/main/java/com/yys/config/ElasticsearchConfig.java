@@ -29,7 +29,7 @@ public class ElasticsearchConfig {
         // 创建传输层
         ElasticsearchTransport transport = new RestClientTransport(
                 restClient,
-                new co.elastic.clients.json.jackson.JacksonJsonpMapper()
+                new JacksonJsonpMapper()
         );
         System.out.println("✅ ElasticsearchClient 已创建");
         // 返回 ElasticsearchClient

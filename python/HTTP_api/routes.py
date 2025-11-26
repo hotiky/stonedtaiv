@@ -31,8 +31,6 @@ def setup_routes(app):
 
         return jsonify({"thread_name": name})
 
-
-
     @app.route('/stop_stream/', methods=['POST'])
     def stop_stream():
         data = request.get_json()
@@ -41,8 +39,7 @@ def setup_routes(app):
         if result:
             return jsonify({"status": "已停止"}), 200
         else:
-            return jsonify({"error": "线程未找到或未运行"}), 404
-
+            return jsonify({"error": "线程未找到或未运行"}), 404 
 
     @app.route('/upload', methods=['POST'])
     def upload_file_endpoint():

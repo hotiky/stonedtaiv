@@ -30,7 +30,6 @@ def initialize_minio_client():
             secret_key=MINIO_SECRET_KEY,
             secure=MINIO_SECURE
         )
-        logging.info("minio客户端创建成功")
         return client
     except Exception as e:
         logging.error(f"Failed to initialize Minio client: {e}")

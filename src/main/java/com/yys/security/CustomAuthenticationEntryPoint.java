@@ -1,7 +1,7 @@
 package com.yys.security;
 
 import com.alibaba.fastjson2.JSON;
-import com.yys.entity.Result;
+import com.yys.entity.result.Result;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;

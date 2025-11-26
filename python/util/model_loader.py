@@ -15,7 +15,7 @@ def load_models(labels):
     # 加载模型
     model = YOLO("yolov8s-world.pt")
     # 设置检测类别（可选，确保只检测感兴趣类别）
-    model.set_classes(result_labels)
+    model.set_classes(["路面垃圾"])
     models.append(model)
 
     return models, device, imgsz

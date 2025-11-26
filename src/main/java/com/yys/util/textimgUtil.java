@@ -1,7 +1,8 @@
 package com.yys.util;
 
-import com.yys.entity.Labels;
-import com.yys.entity.LableResult;
+
+import com.yys.entity.lable.Labels;
+import com.yys.entity.lable.LableResult;
 
 import java.util.ArrayList;
 import java.util.List;

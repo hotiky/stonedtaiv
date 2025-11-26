@@ -1,6 +1,7 @@
 package com.yys.security;
 
-import com.yys.util.JwtRequestFilter;
+import com.yys.config.JwtRequestFilter;
+import com.yys.service.security.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -9,71 +10,79 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
 
-// 启用Web安全配置
+import java.util.Arrays;
+import java.util.Collections;
+
 @EnableWebSecurity
-// 安全配置类，继承自WebSecurityConfigurerAdapter
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-    // 注入JWT请求过滤器
     @Autowired
     private JwtRequestFilter jwtRequestFilter;
+
+    @Autowired
+    private CustomUserDetailsService userDetailsService;
 
     @Autowired
     private CustomAccessDeniedHandler customAccessDeniedHandler;
 
     @Autowired
+    private CustomTimeVerification customTimeVerification;
+
+    @Autowired
     private CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
 
-    /**
-     * 配置认证管理器
-     *
-     * @param auth 认证管理器构建器
-     * @throws Exception 配置过程中可能抛出的异常
-     */
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        // 配置认证管理器
+        // 配置自定义的 UserDetailsService 和密码加密方式
+        auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder());
     }
 
-    /**
-     * 配置HTTP安全
-     *
-     * @param http HttpSecurity对象
-     * @throws Exception 配置过程中可能抛出的异常
-     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http
-                .cors().and()
-                .csrf().disable()
+        http.csrf().disable()
+                .cors(cors -> cors.configurationSource(request -> {
+                    CorsConfiguration config = new CorsConfiguration();
+                    config.setAllowedOriginPatterns(Collections.singletonList("*"));
+                    config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                    config.setAllowedHeaders(Collections.singletonList("*"));
+                    config.setAllowCredentials(true);
+                    config.setMaxAge(3600L);
+                    config.setExposedHeaders(Arrays.asList("Authorization"));
+                    return config;
+                }))
                 .authorizeRequests()
                 .antMatchers("/user/login").permitAll()
+                .antMatchers("/user/register").permitAll()
+                .antMatchers("/wechat/**").permitAll()
                 .antMatchers("/ws/**").permitAll()
+                .antMatchers("/screen/**").permitAll()
+                .antMatchers("/training-img/**").permitAll()
                 .anyRequest().authenticated()
                 .and()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
-                // 注册自定义的AccessDeniedHandler和AuthenticationEntryPoint
-                 .exceptionHandling().accessDeniedHandler(customAccessDeniedHandler)
+                .exceptionHandling()
+                .accessDeniedHandler(customAccessDeniedHandler)
+                .accessDeniedHandler(customTimeVerification)
                 .authenticationEntryPoint(customAuthenticationEntryPoint)
                 .and()
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
     }
 
-
-
-    /**
-     * 提供认证管理器Bean
-     *
-     * @return AuthenticationManager对象
-     * @throws Exception 配置过程中可能抛出的异常
-     */
-    @Override
     @Bean
+    @Override
     public AuthenticationManager authenticationManagerBean() throws Exception {
-        return super.authenticationManagerBean();
+        return super.authenticationManagerBean(); // 用于认证的 Bean
     }
 }
 

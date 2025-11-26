@@ -3,6 +3,47 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.yys.mapper.AiCameraMapper">
+<mapper namespace="com.yys.mapper.camera.AiCameraMapper">
 
+    <resultMap id="GroupCamerasMap" type="com.yys.entity.camera.GroupCamerasDTO">
+        <result property="id" column="csid"/>
+        <result property="groupName" column="group_name"/>
+        <collection property="cameras" ofType="com.yys.entity.camera.CameraDTO">
+            <result property="id" column="scid"/>
+            <result property="cameraId" column="camera_id"/>
+            <result property="cameraLocation" column="camera_location"/>
+            <result property="cameraStatus" column="camera_status"/>
+            <result property="videoStreaming" column="video_streaming"/>
+            <result property="videoScale" column="video_scale"/>
+            <result property="videoRate" column="video_rate"/>
+            <result property="zlmId" column="zlm_id"/>
+            <result property="zlmUrl" column="zlm_url"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectCameralistGroupByid" resultMap="GroupCamerasMap">
+        SELECT
+        cs.group_id as csid,
+        cs.group_name,
+        ac.id as scid,
+        ac.camera_id,
+        ac.camera_location,
+        ac.camera_status,
+        ac.video_streaming,
+        ac.video_scale,
+        ac.video_rate,
+        ac.zlm_id,
+        ac.zlm_url
+
+        FROM
+        ai_camera_sector cs
+        LEFT JOIN
+        ai_camera ac
+        ON
+        cs.group_id = ac.camera_group
+        WHERE
+        1=1
+        ORDER BY
+        cs.group_name, ac.camera_location
+    </select>
 </mapper>

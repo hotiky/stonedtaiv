@@ -5,13 +5,13 @@
  Source Server Type    : MySQL
  Source Server Version : 80036 (8.0.36)
  Source Host           : localhost:3306
- Source Schema         : yys_aivideos
+ Source Schema         : yys_video_free
 
  Target Server Type    : MySQL
  Target Server Version : 80036 (8.0.36)
  File Encoding         : 65001
 
- Date: 08/07/2025 15:13:48
+ Date: 26/11/2025 14:45:44
 */
 
 SET NAMES utf8mb4;
@@ -33,19 +33,33 @@ CREATE TABLE `ai_camera`  (
   `camera_protocol` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `camera_status` int NULL DEFAULT NULL,
   `working_time` date NULL DEFAULT NULL,
-  `last_time` datetime NULL DEFAULT NULL,
-  `ip_address` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `camera_port` int NULL DEFAULT NULL,
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP,
   `video_streaming` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `type_input` int NULL DEFAULT NULL,
   `camera_img` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `zlm_id` int NULL DEFAULT NULL,
   `zlm_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 121 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 237 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of ai_camera
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for ai_camera_sector
+-- ----------------------------
+DROP TABLE IF EXISTS `ai_camera_sector`;
+CREATE TABLE `ai_camera_sector`  (
+  `group_id` int NOT NULL AUTO_INCREMENT,
+  `group_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `create_time` datetime NOT NULL,
+  `update_time` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`group_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 16 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of ai_camera_sector
 -- ----------------------------
 
 -- ----------------------------
@@ -152,134 +166,31 @@ INSERT INTO `ai_model_type` VALUES (43, '渔业管理');
 INSERT INTO `ai_model_type` VALUES (44, '智慧停车');
 
 -- ----------------------------
--- Table structure for ai_modeltotype
--- ----------------------------
-DROP TABLE IF EXISTS `ai_modeltotype`;
-CREATE TABLE `ai_modeltotype`  (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `model_id` int NULL DEFAULT NULL,
-  `model_type_id` int NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 167 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of ai_modeltotype
--- ----------------------------
-INSERT INTO `ai_modeltotype` VALUES (71, 1, 1);
-INSERT INTO `ai_modeltotype` VALUES (72, 2, 2);
-INSERT INTO `ai_modeltotype` VALUES (73, 2, 3);
-INSERT INTO `ai_modeltotype` VALUES (74, 2, 4);
-INSERT INTO `ai_modeltotype` VALUES (75, 2, 5);
-INSERT INTO `ai_modeltotype` VALUES (76, 2, 6);
-INSERT INTO `ai_modeltotype` VALUES (77, 2, 7);
-INSERT INTO `ai_modeltotype` VALUES (78, 2, 8);
-INSERT INTO `ai_modeltotype` VALUES (79, 3, 6);
-INSERT INTO `ai_modeltotype` VALUES (80, 3, 7);
-INSERT INTO `ai_modeltotype` VALUES (81, 4, 1);
-INSERT INTO `ai_modeltotype` VALUES (82, 4, 9);
-INSERT INTO `ai_modeltotype` VALUES (83, 4, 10);
-INSERT INTO `ai_modeltotype` VALUES (84, 4, 5);
-INSERT INTO `ai_modeltotype` VALUES (85, 4, 6);
-INSERT INTO `ai_modeltotype` VALUES (86, 5, 1);
-INSERT INTO `ai_modeltotype` VALUES (87, 5, 11);
-INSERT INTO `ai_modeltotype` VALUES (88, 5, 12);
-INSERT INTO `ai_modeltotype` VALUES (89, 5, 13);
-INSERT INTO `ai_modeltotype` VALUES (90, 5, 14);
-INSERT INTO `ai_modeltotype` VALUES (91, 6, 11);
-INSERT INTO `ai_modeltotype` VALUES (92, 6, 15);
-INSERT INTO `ai_modeltotype` VALUES (93, 6, 13);
-INSERT INTO `ai_modeltotype` VALUES (94, 6, 16);
-INSERT INTO `ai_modeltotype` VALUES (95, 6, 17);
-INSERT INTO `ai_modeltotype` VALUES (96, 6, 14);
-INSERT INTO `ai_modeltotype` VALUES (97, 7, 9);
-INSERT INTO `ai_modeltotype` VALUES (98, 7, 13);
-INSERT INTO `ai_modeltotype` VALUES (99, 7, 14);
-INSERT INTO `ai_modeltotype` VALUES (100, 7, 8);
-INSERT INTO `ai_modeltotype` VALUES (101, 8, 11);
-INSERT INTO `ai_modeltotype` VALUES (102, 8, 2);
-INSERT INTO `ai_modeltotype` VALUES (103, 8, 15);
-INSERT INTO `ai_modeltotype` VALUES (104, 8, 13);
-INSERT INTO `ai_modeltotype` VALUES (105, 8, 14);
-INSERT INTO `ai_modeltotype` VALUES (106, 8, 8);
-INSERT INTO `ai_modeltotype` VALUES (107, 8, 18);
-INSERT INTO `ai_modeltotype` VALUES (108, 9, 11);
-INSERT INTO `ai_modeltotype` VALUES (109, 9, 2);
-INSERT INTO `ai_modeltotype` VALUES (110, 9, 15);
-INSERT INTO `ai_modeltotype` VALUES (111, 9, 13);
-INSERT INTO `ai_modeltotype` VALUES (112, 9, 14);
-INSERT INTO `ai_modeltotype` VALUES (113, 10, 19);
-INSERT INTO `ai_modeltotype` VALUES (114, 10, 18);
-INSERT INTO `ai_modeltotype` VALUES (115, 11, 6);
-INSERT INTO `ai_modeltotype` VALUES (116, 11, 7);
-INSERT INTO `ai_modeltotype` VALUES (117, 12, 9);
-INSERT INTO `ai_modeltotype` VALUES (118, 13, 18);
-INSERT INTO `ai_modeltotype` VALUES (119, 14, 20);
-INSERT INTO `ai_modeltotype` VALUES (120, 15, 20);
-INSERT INTO `ai_modeltotype` VALUES (121, 15, 21);
-INSERT INTO `ai_modeltotype` VALUES (122, 16, 20);
-INSERT INTO `ai_modeltotype` VALUES (123, 17, 11);
-INSERT INTO `ai_modeltotype` VALUES (124, 17, 3);
-INSERT INTO `ai_modeltotype` VALUES (125, 17, 12);
-INSERT INTO `ai_modeltotype` VALUES (126, 17, 22);
-INSERT INTO `ai_modeltotype` VALUES (127, 17, 20);
-INSERT INTO `ai_modeltotype` VALUES (128, 18, 20);
-INSERT INTO `ai_modeltotype` VALUES (129, 19, 9);
-INSERT INTO `ai_modeltotype` VALUES (130, 20, 10);
-INSERT INTO `ai_modeltotype` VALUES (131, 21, 11);
-INSERT INTO `ai_modeltotype` VALUES (132, 21, 2);
-INSERT INTO `ai_modeltotype` VALUES (133, 21, 23);
-INSERT INTO `ai_modeltotype` VALUES (134, 22, 9);
-INSERT INTO `ai_modeltotype` VALUES (135, 23, 12);
-INSERT INTO `ai_modeltotype` VALUES (136, 23, 22);
-INSERT INTO `ai_modeltotype` VALUES (137, 23, 20);
-INSERT INTO `ai_modeltotype` VALUES (138, 24, 22);
-INSERT INTO `ai_modeltotype` VALUES (139, 24, 17);
-INSERT INTO `ai_modeltotype` VALUES (140, 25, 19);
-INSERT INTO `ai_modeltotype` VALUES (141, 26, 19);
-INSERT INTO `ai_modeltotype` VALUES (142, 27, 7);
-INSERT INTO `ai_modeltotype` VALUES (143, 28, 3);
-INSERT INTO `ai_modeltotype` VALUES (144, 28, 24);
-INSERT INTO `ai_modeltotype` VALUES (145, 29, 16);
-INSERT INTO `ai_modeltotype` VALUES (146, 29, 24);
-INSERT INTO `ai_modeltotype` VALUES (147, 30, 5);
-INSERT INTO `ai_modeltotype` VALUES (148, 31, 21);
-INSERT INTO `ai_modeltotype` VALUES (149, 32, 4);
-INSERT INTO `ai_modeltotype` VALUES (150, 32, 17);
-INSERT INTO `ai_modeltotype` VALUES (151, 32, 25);
-INSERT INTO `ai_modeltotype` VALUES (152, 33, 9);
-INSERT INTO `ai_modeltotype` VALUES (153, 33, 10);
-INSERT INTO `ai_modeltotype` VALUES (154, 33, 5);
-INSERT INTO `ai_modeltotype` VALUES (155, 34, 9);
-INSERT INTO `ai_modeltotype` VALUES (156, 34, 10);
-INSERT INTO `ai_modeltotype` VALUES (157, 35, 2);
-INSERT INTO `ai_modeltotype` VALUES (158, 35, 20);
-INSERT INTO `ai_modeltotype` VALUES (159, 36, 9);
-INSERT INTO `ai_modeltotype` VALUES (160, 36, 2);
-INSERT INTO `ai_modeltotype` VALUES (161, 36, 15);
-INSERT INTO `ai_modeltotype` VALUES (162, 36, 6);
-INSERT INTO `ai_modeltotype` VALUES (163, 36, 8);
-INSERT INTO `ai_modeltotype` VALUES (164, 37, 9);
-INSERT INTO `ai_modeltotype` VALUES (165, 37, 2);
-INSERT INTO `ai_modeltotype` VALUES (166, 37, 10);
-
--- ----------------------------
 -- Table structure for ai_user
 -- ----------------------------
 DROP TABLE IF EXISTS `ai_user`;
 CREATE TABLE `ai_user`  (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `user_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `user_pwd` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `user_emial` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `permissions` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+  `user_id` int NOT NULL AUTO_INCREMENT COMMENT '自增id',
+  `user_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '用户名',
+  `nick_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '用户昵称',
+  `user_pwd` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '用户密码',
+  `user_phone` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
+  `user_msg` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL,
+  `login_number` int NOT NULL DEFAULT 0 COMMENT '登录次数',
+  `secret_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '密钥',
+  `secret_key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '密钥',
+  `secret_status` enum('ACTIVE','INACTIVE') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'ACTIVE' COMMENT '密钥是否启用',
+  `user_status` enum('ACTIVE','INACTIVE') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'ACTIVE' COMMENT '用户否启用',
+  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+  `login_time` datetime NULL DEFAULT NULL COMMENT '登录时间',
+  PRIMARY KEY (`user_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 20 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of ai_user
 -- ----------------------------
-INSERT INTO `ai_user` VALUES (1, 'admin', 'Stonedt,123', NULL, '0');
-INSERT INTO `ai_user` VALUES (5, 'user', 'user', NULL, '0');
+INSERT INTO `ai_user` VALUES (1, 'admin', '管理员', 'admin123', '110', '110', 3, '6d2c5e6a-7d14-483f-ac1f-8a13b00b6b54', 'vux8QEYOcvJWMtxrzv/LLgSyev+OD72BNilqq4HaI6c=', 'ACTIVE', 'ACTIVE', '2025-05-13 18:18:13', '2025-10-08 23:58:14', '2025-11-25 17:59:51');
 
 -- ----------------------------
 -- Table structure for ai_zlm
@@ -295,46 +206,10 @@ CREATE TABLE `ai_zlm`  (
   `zlm_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '视频播放地址',
   `video_stream` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '视频流',
   PRIMARY KEY (`zlm_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 203 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of ai_zlm
--- ----------------------------
-
--- ----------------------------
--- Table structure for camera_pymsg
--- ----------------------------
-DROP TABLE IF EXISTS `camera_pymsg`;
-CREATE TABLE `camera_pymsg`  (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `camera_id` int NOT NULL,
-  `pymsg_id` int NOT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `camera_pymsg_ibfk_1`(`camera_id` ASC) USING BTREE,
-  INDEX `camera_pymsg_ibfk_2`(`pymsg_id` ASC) USING BTREE,
-  CONSTRAINT `camera_pymsg_ibfk_1` FOREIGN KEY (`camera_id`) REFERENCES `ai_camera` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `camera_pymsg_ibfk_2` FOREIGN KEY (`pymsg_id`) REFERENCES `py_msg` (`py_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of camera_pymsg
--- ----------------------------
-
--- ----------------------------
--- Table structure for camera_sector
--- ----------------------------
-DROP TABLE IF EXISTS `camera_sector`;
-CREATE TABLE `camera_sector`  (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `group_id` char(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `group_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `create_time` datetime NOT NULL,
-  `update_time` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of camera_sector
 -- ----------------------------
 
 -- ----------------------------
@@ -367,38 +242,10 @@ CREATE TABLE `detection_task`  (
   `frame_interval` int NULL DEFAULT NULL COMMENT '抽帧\r\n',
   `set_time` int NULL DEFAULT NULL COMMENT '等待时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 83 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '检测任务表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of detection_task
--- ----------------------------
-
--- ----------------------------
--- Table structure for face_task
--- ----------------------------
-DROP TABLE IF EXISTS `face_task`;
-CREATE TABLE `face_task`  (
-  `face_id` int NOT NULL AUTO_INCREMENT COMMENT '人脸检测任务id',
-  `face_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '人脸检测名称',
-  `face_msg` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '人脸检测描述',
-  `face_level` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '任务等级',
-  `face_box` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '框选范围',
-  `face_status` int NULL DEFAULT NULL COMMENT '任务状态',
-  `face_data_id` int NULL DEFAULT NULL COMMENT '人脸库id',
-  `face_data_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '人脸库名称',
-  `face_method` int NULL DEFAULT NULL COMMENT '匹配规则',
-  `camera_id` int NULL DEFAULT NULL COMMENT '绑定的摄像头id',
-  `camera_adress` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '摄像头点位',
-  `camera_group` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '摄像头分组',
-  `camera_video` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '视频流',
-  `http_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '视频播放地址',
-  `stop_sign` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '任务停止标识',
-  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`face_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of face_task
 -- ----------------------------
 
 -- ----------------------------
@@ -422,26 +269,6 @@ CREATE TABLE `flyway_schema_history`  (
 
 -- ----------------------------
 -- Records of flyway_schema_history
--- ----------------------------
-
--- ----------------------------
--- Table structure for job_record
--- ----------------------------
-DROP TABLE IF EXISTS `job_record`;
-CREATE TABLE `job_record`  (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `cron_expression` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `job_group` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `job_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `chat_ids` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `ocr_id` int NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of job_record
 -- ----------------------------
 
 -- ----------------------------
@@ -499,68 +326,9 @@ INSERT INTO `model_plan` VALUES (32, 32, '手机识别', '便携式通信设备�
 INSERT INTO `model_plan` VALUES (33, 33, '背包识别', '用于背负的包类，有双肩带设计，可装书本、衣物等物品，能通过检测包身形状、肩带结构及材质纹理等特征，实现校园、户外等场景下的背包。', '/planpath/35.png', NULL, NULL, NULL, '平安校园、公共安全、活动管理');
 
 -- ----------------------------
--- Table structure for ocr_task
--- ----------------------------
-DROP TABLE IF EXISTS `ocr_task`;
-CREATE TABLE `ocr_task`  (
-  `id` int NOT NULL AUTO_INCREMENT COMMENT 'ocric',
-  `ocr_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `ocr_describe` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL,
-  `ocr_level` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `has_box` int NULL DEFAULT NULL,
-  `ocr_box` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `ocr_status` int NULL DEFAULT NULL,
-  `ocr_keyword` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `ocr_shield` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `ocr_frequency` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `camera_id` int NULL DEFAULT NULL,
-  `camera_adress` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `camera_group` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `camera_video` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `http_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `job_sign` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
-  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP,
-  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of ocr_task
--- ----------------------------
-
--- ----------------------------
--- Table structure for py_msg
--- ----------------------------
-DROP TABLE IF EXISTS `py_msg`;
-CREATE TABLE `py_msg`  (
-  `py_id` int NOT NULL AUTO_INCREMENT COMMENT '从节点id',
-  `py_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '节点名称',
-  `py_system` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '节点操作系统',
-  `py_ip` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '节点ip',
-  `py_port` int NULL DEFAULT NULL COMMENT '节点端口号',
-  `py_isuse_cpu` double NULL DEFAULT NULL COMMENT 'cpu使用率',
-  `py_cpu_memory` double NULL DEFAULT NULL COMMENT 'cpu内存',
-  `py_cpu_usmemory` double NULL DEFAULT NULL COMMENT 'cpu已使用内存',
-  `py_isuse_gpu` double NULL DEFAULT NULL COMMENT 'gpu使用率',
-  `py_gpu_memory` double NULL DEFAULT NULL COMMENT 'gpu内存',
-  `py_gpu_usmemory` double NULL DEFAULT NULL COMMENT 'gpu已使用内存',
-  `py_isuse_memory` double NULL DEFAULT NULL COMMENT '已使用内存',
-  `py_memory` double NULL DEFAULT NULL COMMENT '全部内存',
-  `py_create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `py_detection_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '检测时间',
-  `py_status` int NULL DEFAULT NULL COMMENT '计算节点状态',
-  `is_use` int NULL DEFAULT NULL COMMENT '计算节点是否使用',
-  PRIMARY KEY (`py_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of py_msg
--- ----------------------------
-
--- ----------------------------
 -- Table structure for qrtz_blob_triggers
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_BLOB_TRIGGERS`;
+DROP TABLE IF EXISTS `qrtz_blob_triggers`;
 CREATE TABLE `qrtz_blob_triggers`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `TRIGGER_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -578,7 +346,7 @@ CREATE TABLE `qrtz_blob_triggers`  (
 -- ----------------------------
 -- Table structure for qrtz_calendars
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_CALENDARS`;
+DROP TABLE IF EXISTS `qrtz_calendars`;
 CREATE TABLE `qrtz_calendars`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `CALENDAR_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -593,7 +361,7 @@ CREATE TABLE `qrtz_calendars`  (
 -- ----------------------------
 -- Table structure for qrtz_cron_triggers
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_CRON_TRIGGERS`;
+DROP TABLE IF EXISTS `qrtz_cron_triggers`;
 CREATE TABLE `qrtz_cron_triggers`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `TRIGGER_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -611,7 +379,7 @@ CREATE TABLE `qrtz_cron_triggers`  (
 -- ----------------------------
 -- Table structure for qrtz_fired_triggers
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_FFIRED_TRIGGERS`;
+DROP TABLE IF EXISTS `qrtz_fired_triggers`;
 CREATE TABLE `qrtz_fired_triggers`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `ENTRY_ID` varchar(95) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -642,7 +410,7 @@ CREATE TABLE `qrtz_fired_triggers`  (
 -- ----------------------------
 -- Table structure for qrtz_job_details
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_JOB_DETAILS`;
+DROP TABLE IF EXISTS `qrtz_job_details`;
 CREATE TABLE `qrtz_job_details`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `JOB_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -666,7 +434,7 @@ CREATE TABLE `qrtz_job_details`  (
 -- ----------------------------
 -- Table structure for qrtz_locks
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_LOCKS`;
+DROP TABLE IF EXISTS `qrtz_locks`;
 CREATE TABLE `qrtz_locks`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `LOCK_NAME` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -676,11 +444,12 @@ CREATE TABLE `qrtz_locks`  (
 -- ----------------------------
 -- Records of qrtz_locks
 -- ----------------------------
+INSERT INTO `qrtz_locks` VALUES ('quartzScheduler', 'TRIGGER_ACCESS');
 
 -- ----------------------------
 -- Table structure for qrtz_paused_trigger_grps
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_PAUSED_TRIGGER_GRPS`;
+DROP TABLE IF EXISTS `qrtz_paused_trigger_grps`;
 CREATE TABLE `qrtz_paused_trigger_grps`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `TRIGGER_GROUP` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -694,7 +463,7 @@ CREATE TABLE `qrtz_paused_trigger_grps`  (
 -- ----------------------------
 -- Table structure for qrtz_scheduler_state
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_SCHEDULER_STATE`;
+DROP TABLE IF EXISTS `qrtz_scheduler_state`;
 CREATE TABLE `qrtz_scheduler_state`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `INSTANCE_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -710,7 +479,7 @@ CREATE TABLE `qrtz_scheduler_state`  (
 -- ----------------------------
 -- Table structure for qrtz_simple_triggers
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_SIMPLE_TRIGGERS`;
+DROP TABLE IF EXISTS `qrtz_simple_triggers`;
 CREATE TABLE `qrtz_simple_triggers`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `TRIGGER_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -729,7 +498,7 @@ CREATE TABLE `qrtz_simple_triggers`  (
 -- ----------------------------
 -- Table structure for qrtz_simprop_triggers
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_SIMPROP_TRIGGERS`;
+DROP TABLE IF EXISTS `qrtz_simprop_triggers`;
 CREATE TABLE `qrtz_simprop_triggers`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `TRIGGER_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -753,11 +522,10 @@ CREATE TABLE `qrtz_simprop_triggers`  (
 -- Records of qrtz_simprop_triggers
 -- ----------------------------
 
-
 -- ----------------------------
 -- Table structure for qrtz_triggers
 -- ----------------------------
-DROP TABLE IF EXISTS `QRTZ_TRIGGERS`;
+DROP TABLE IF EXISTS `qrtz_triggers`;
 CREATE TABLE `qrtz_triggers`  (
   `SCHED_NAME` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `TRIGGER_NAME` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
@@ -795,69 +563,4 @@ CREATE TABLE `qrtz_triggers`  (
 -- Records of qrtz_triggers
 -- ----------------------------
 
--- ----------------------------
--- Table structure for t_authorize
--- ----------------------------
-DROP TABLE IF EXISTS `t_authorize`;
-CREATE TABLE `t_authorize`  (
-  `authorize_str` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of t_authorize
--- ----------------------------
-
--- ----------------------------
--- Table structure for track_task
--- ----------------------------
-DROP TABLE IF EXISTS `track_task`;
-CREATE TABLE `track_task`  (
-  `track_id` int NOT NULL AUTO_INCREMENT COMMENT '跟踪任务id',
-  `track_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '跟踪任务名称',
-  `track_msg` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '跟踪任务描述',
-  `track_level` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '任务等级',
-  `track_box` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '框选范围',
-  `track_detection_range` int NULL DEFAULT NULL COMMENT '检测范围',
-  `track_status` int NULL DEFAULT NULL COMMENT '任务状态',
-  `track_frequency` int NULL DEFAULT NULL COMMENT '统计频率',
-  `frequency_unit` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '统计时长单位',
-  `target_number` int NULL DEFAULT NULL COMMENT '目标数量\r\n',
-  `target_rule` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '计数规则（> = <）',
-  `track_model_id` int NULL DEFAULT NULL COMMENT '检测目标（模型id）',
-  `track_model_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '模型名称',
-  `model_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '模型地址',
-  `num_method` int NULL DEFAULT NULL COMMENT '计数方式',
-  `camera_id` int NULL DEFAULT NULL COMMENT '绑定的摄像头id',
-  `camera_adress` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '摄像头点位',
-  `camera_group` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '摄像头分组',
-  `camera_video` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '视频流',
-  `http_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '视频播放地址',
-  `stop_sign` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '任务停止标识',
-  `createtime` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`track_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of track_task
--- ----------------------------
-
 SET FOREIGN_KEY_CHECKS = 1;
-
-
--- Quartz 表重命名为大写形式，避免大小写敏感导致的找不到表错误
-SET FOREIGN_KEY_CHECKS = 0;
-
-RENAME TABLE qrtz_blob_triggers TO QRTZ_BLOB_TRIGGERS;
-RENAME TABLE qrtz_calendars TO QRTZ_CALENDARS;
-RENAME TABLE qrtz_cron_triggers TO QRTZ_CRON_TRIGGERS;
-RENAME TABLE qrtz_fired_triggers TO QRTZ_FIRED_TRIGGERS;
-RENAME TABLE qrtz_job_details TO QRTZ_JOB_DETAILS;
-RENAME TABLE qrtz_locks TO QRTZ_LOCKS;
-RENAME TABLE qrtz_paused_trigger_grps TO QRTZ_PAUSED_TRIGGER_GRPS;
-RENAME TABLE qrtz_scheduler_state TO QRTZ_SCHEDULER_STATE;
-RENAME TABLE qrtz_simple_triggers TO QRTZ_SIMPLE_TRIGGERS;
-RENAME TABLE qrtz_simprop_triggers TO QRTZ_SIMPROP_TRIGGERS;
-RENAME TABLE qrtz_triggers TO QRTZ_TRIGGERS;
-
-SET FOREIGN_KEY_CHECKS = 1;
-

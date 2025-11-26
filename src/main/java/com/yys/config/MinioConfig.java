@@ -9,6 +9,8 @@ public class MinioConfig {
 
     public static final String  OCR_IMG = "ocr-database";
 
+    public static final String  FACE_IMG = "face-database";
+
     // 获取时间戳
     public static String sanitizeFileName() {
         String sanitized = String.valueOf(new Date().getTime());

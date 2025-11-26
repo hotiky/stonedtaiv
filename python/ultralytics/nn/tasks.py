@@ -609,10 +609,26 @@ class WorldModel(DetectionModel):
     def set_classes(self, text, batch=80, cache_clip_model=True):
         """Set classes in advance so that model could do offline-inference without clip model."""
         try:
+            # First try to import the local CLIP module
+            import sys
+            import os
+            # Add the CLIP-main directory to the path
+            clip_path = os.path.join(os.path.dirname(__file__), '..', '..', 'CLIP-main')
+            if clip_path not in sys.path:
+                sys.path.insert(0, clip_path)
             import clip
-        except ImportError:
-            check_requirements("git+https://github.com/ultralytics/CLIP.git")
-            import clip
+            # Check if the load function exists
+            if not hasattr(clip, 'load'):
+                raise AttributeError("Local clip module does not have load function")
+        except (ImportError, AttributeError):
+            try:
+                # Remove clip from modules if it was incorrectly imported
+                if 'clip' in sys.modules:
+                    del sys.modules['clip']
+                import clip
+            except ImportError:
+                check_requirements("git+https://github.com/ultralytics/CLIP.git")
+                import clip
 
         if (
             not getattr(self, "clip_model", None) and cache_clip_model

@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.yys.mapper.CreatedetectiontaskMapper">
+<mapper namespace="com.yys.mapper.task.CreatedetectiontaskMapper">
 
 
     <insert id="insertDetectiontask">
@@ -81,7 +81,7 @@
         DELETE FROM ai_model WHERE id = #{id}
     </delete>
 
-    <select id="selectModel" resultType="com.yys.entity.AiModel">
+    <select id="selectModel" resultType="com.yys.entity.model.AiModel">
         SELECT
             id,
             model_location,
@@ -93,14 +93,14 @@
             id in (#{ids})
     </select>
 
-    <select id="selectAimodels" resultType="com.yys.entity.AiModel">
+    <select id="selectAimodels" resultType="com.yys.entity.model.AiModel">
         SELECT
             id,
             model_name
         FROM
             ai_model
     </select>
-    <select id="selectModelById" resultType="com.yys.entity.AiModel">
+    <select id="selectModelById" resultType="com.yys.entity.model.AiModel">
         SELECT
             *
         FROM

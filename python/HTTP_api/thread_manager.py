@@ -1,14 +1,10 @@
 import logging
 import os
-import signal
 import threading
 import random
 import string
 import time
-from multiprocessing import Process
 
-
-from util.yamlConfig import read_config
 from video_processor import process_video_stream,process_video_frame_stream
 
 
@@ -19,13 +15,11 @@ threads = {}
 thread_data = {}
 training_processes ={}
 
-
 def generate_random_name():
     return ''.join(random.choices(string.ascii_letters + string.digits, k=8))
 
 def generate_random_process_id():
     return str(int(time.time() * 1000))
-
 
 def start_thread(rtsp_urls, labels, taskId):
     name = generate_random_name()
@@ -41,7 +35,7 @@ def start_frame_thread(rtsp_url, zlm_url,labels, taskId, frame_boxs, frame_selec
     stop_event = threading.Event()  # 创建停止事件
     thread = threading.Thread(
         target=process_video_frame_stream,
-        args=( rtsp_url, zlm_url, labels, stop_event, taskId, frame_boxs, frame_select, interval_time, frame_interval)
+        args=(name, rtsp_url, zlm_url, labels, stop_event, taskId, frame_boxs, frame_select, interval_time, frame_interval)
     )
     threads[name] = {"thread": thread, "stop_event": stop_event}
     thread_data[name] = {"rtsp_urls": rtsp_url, "labels": labels}

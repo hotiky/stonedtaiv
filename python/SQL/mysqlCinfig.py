@@ -90,7 +90,7 @@ def select_models(ids):
     try:
         with conn.cursor(dictionary=True) as cursor:
             placeholders = ','.join(['%s'] * len(ids))
-            query = f"SELECT id, model_location, model_name, model FROM ai_model WHERE id IN ({placeholders})"
+            query = f"SELECT id, model, model_name, model FROM ai_model WHERE id IN ({placeholders})"
             cursor.execute(query, tuple(ids))
             return cursor.fetchall() or []
     except mysql.connector.Error as e:
@@ -142,7 +142,6 @@ def update_video_analysis(id, video_status=None,video_result_path=None, video_pr
             if video_result is not None:
                 fields.append("video_result = %s")
                 values.append(video_result)
-
 
             if not fields:
                 logging.info("没有字段需要更新")

@@ -1,6 +1,6 @@
 
 minio:
-  endpoint: 127.0.0.1:9005
+  endpoint: 192.168.71.25:9000
   access_key: admin
   secret_key: admin123
   secure: false
@@ -17,11 +17,11 @@ mysql:
   port: 3306
   username: root
   password: '123456'
-  database: yys_aivideos
+  database: yys_aivideo_free
 
 
 zlm:
-  host: 127.0.0.1
+  host: 192.168.71.24
   port: 8080
   secret: qdI86cUDGZKyYzUdbboc21miNA9yvW7n
 

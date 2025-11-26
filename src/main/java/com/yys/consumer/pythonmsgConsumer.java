@@ -2,12 +2,15 @@ package com.yys.consumer;
 
 import com.alibaba.fastjson2.JSON;
 import com.yys.config.RabbitMQconfig;
-import com.yys.entity.DetectionTask;
-import com.yys.entity.RabbitMsg;
-import com.yys.entity.estable.WarningTable;
-import com.yys.service.DetectionTaskService;
-import com.yys.service.RadisService;
-import com.yys.service.WarningTableService;
+import com.yys.entity.model.AiModel;
+import com.yys.entity.rabbitmq.RabbitMsg;
+import com.yys.entity.task.DetectionTask;
+import com.yys.entity.warning.WarningTable;
+import com.yys.service.model.AiModelService;
+import com.yys.service.radis.RadisService;
+import com.yys.service.task.DetectionTaskService;
+import com.yys.service.warning.WarningTableService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +18,13 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
+
+import static com.yys.util.ModelUtils.getModelIdList;
 
 @Component
 @RabbitListener(queues = {RabbitMQconfig.QUEUE_NAME})
+@Slf4j
 public class pythonmsgConsumer {
 
     @Autowired
@@ -27,7 +34,10 @@ public class pythonmsgConsumer {
     private DetectionTaskService detectionTaskService;
 
     @Autowired
-    private RadisService radisCounterService;
+    private AiModelService aiModelService;
+
+    @Autowired
+    private RadisService radisService;
 
     @RabbitHandler
     public void process(byte[] message) throws InterruptedException {
@@ -38,17 +48,27 @@ public class pythonmsgConsumer {
             // 将JSON字符串转换为对象
             RabbitMsg rabbitMsg = JSON.parseObject(jsonString, RabbitMsg.class);
 
-            // 获取模型名称
-            String model = detectionTaskService.modelName(rabbitMsg.getModel().get(0));
+            log.info("接收到的警告信息:{}", rabbitMsg.toString());
 
             // 获取任务信息
-            DetectionTask detectionTask = detectionTaskService.selectDetectionType(rabbitMsg.getTaskId());
+            DetectionTask detectionTask = detectionTaskService.selectDetectionByTaskId(rabbitMsg.getTaskId());
+
+            // 获取模型名称
+            List<Integer> modelsId = getModelIdList(detectionTask.getIds());
+            List<AiModel> aiModels = aiModelService.getModelByModelList(modelsId);
+
+            StringBuilder modelName = new StringBuilder();
+
+            for (AiModel aiModel : aiModels) {
+                modelName.append(aiModel.getModelName()).append(",");
+            }
+
             // 创建警告表
             WarningTable warningTable = new WarningTable();
             warningTable.setId(getCurrentTimestampUsingInstant());
             warningTable.setCameraPosition(detectionTask.getCameraPosition());
             warningTable.setMonitoringTask(rabbitMsg.getTaskId());
-            warningTable.setAlertType(model);
+            warningTable.setAlertType(modelName.toString());
             warningTable.setAlertLevel(detectionTask.getAlertLevel());
             warningTable.setAlertTime(rabbitMsg.getTimestamp());
 
@@ -59,11 +79,9 @@ public class pythonmsgConsumer {
                 warningTable.setCapturedImage(rabbitMsg.getImgPath());
                 WarningTable savewarningTable= warningTableService.saveWarningTable(warningTable);
                 String Id=savewarningTable.getId();
-                radisCounterService.setWarningTableId(uuid,Id);
-                //Radis计数器
-                radisCounterService.incrementCounter();
+                radisService.setWarningTableId(uuid,Id);
             } else if (rabbitMsg.getImgPath()==null) {
-                String guid = radisCounterService.getWarningTableId(uuid);
+                String guid = radisService.getWarningTableId(uuid);
                 WarningTable warningTablevideo = warningTableService.getWarningTable(guid);
                 warningTablevideo.setCapturedVideo(rabbitMsg.getVideoPath());
                 warningTableService.saveWarningTable(warningTablevideo);
@@ -71,8 +89,6 @@ public class pythonmsgConsumer {
                 warningTable.setCapturedImage(rabbitMsg.getImgPath());
                 warningTable.setCapturedVideo(rabbitMsg.getVideoPath());
                 warningTableService.saveWarningTable(warningTable);
-                //Radis计数器zui
-                radisCounterService.incrementCounter();
             }
         } catch (Exception e) {
             e.printStackTrace();
