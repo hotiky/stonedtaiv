@@ -92,7 +92,10 @@
                             </div>
                             <div class="model" v-if="detectTypePicker == 1">
                                 <span class="text-gray label">预警类型：</span>
-                                <span class="value">{{ item.alertType }}</span>
+                                <template>
+                                    <el-tag v-for="(tag, index) in item.alertType" :key="index" size="small">{{ tag }}</el-tag>
+                                </template>
+                                <!-- <span class="value">{{ item.alertType }}</span> -->
                             </div>
                             <div class="content" v-if="detectTypePicker == 2">
                                 <span class="text-gray label">预警内容：</span>
@@ -197,7 +200,7 @@ export default {
                 alertId: "",
                 alertLevel: "",
                 alertTime: "",
-                alertType: "",
+                alertType: [],
                 cameraPosition: "",
                 capturedImage: "",
                 capturedVideo: "",

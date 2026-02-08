@@ -34,7 +34,7 @@ public class ModelPlanController {
 
 
 
-    @Value("${stream.upload-img}")
+    @Value("${file.upload-img}")
     private String upload_img;
 
     @Autowired

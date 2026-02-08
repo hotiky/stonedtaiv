@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+import java.util.List;
+
 
 @Data
 @AllArgsConstructor
@@ -26,7 +28,7 @@ public class WarningTable {
 
     private String monitoringTask;
 
-    private String alertType;
+    private List<String> alertType;
 
     private String videoTags;
 
@@ -37,6 +39,8 @@ public class WarningTable {
     private String capturedImage;
 
     private String capturedVideo;
+
+    private String taskType;
 
 }
 

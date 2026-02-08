@@ -33,7 +33,7 @@ public class ZlmediakitServiceImpl implements ZlmediakitService {
     @Value("${media.http-nginx}")
     private String zlmnginx;
 
-    @Value("${stream.downloadpath}")
+    @Value("${datapath.downloadpath}")
     private String downloadpath;
 
     @Override

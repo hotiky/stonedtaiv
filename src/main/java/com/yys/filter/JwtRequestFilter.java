@@ -1,4 +1,4 @@
-package com.yys.config;
+package com.yys.filter;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -7,7 +7,6 @@ import com.yys.security.CustomUserDetails;
 import com.yys.service.security.CustomUserDetailsService;
 import com.yys.service.security.JwtService;
 import com.yys.service.user.AiUserService;
-import com.yys.util.ResponseUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

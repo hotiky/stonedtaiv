@@ -23,9 +23,9 @@ spring:
     table: flyway_schema_history
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver # 数据库驱动类名
-    url: jdbc:mysql://localhost:3306/yys_aivideos?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true # 数据库连接URL
+    url: jdbc:mysql://192.168.71.25:3306/yys_aivideos?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true # 数据库连接URL
     username: root  # 数据库用户名
-    password: 123456  # 数据库密码
+    password: config5566  # 数据库密码
 
     type: com.alibaba.druid.pool.DruidDataSource # 数据源类型，这里使用Druid
   quartz:
@@ -39,22 +39,22 @@ spring:
         quartz:
           jobStore:
             driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
-            tablePrefix: qrtz_
+            tablePrefix: QRTZ_
           scheduler:
             instanceId: AUTO
   rabbitmq:
-    host: localhost
+    host: 192.168.71.24
     port: 5672
-    username: admin
-    password: admin123
+    username: guest
+    password: guest
 
   elasticsearch:
-    uris: localhost
+    uris: 192.168.71.126
     port: 9222
     socket-timeout: 30000ms # Socket超时时间
     connection-timeout: 1000ms # 连接超时时间
   redis:
-    host: localhost # Redis主机
+    host: 192.168.71.25 # Redis主机
     port: 6379 # Redis端口
   mail:
     host: smtp.exmail.qq.com
@@ -72,8 +72,8 @@ spring:
 # 日志配置
 logging:
   level:
-    root: INFO # 根日志级别
-    com.yys.util.JwtRequestFilter: DEBUG # JwtRequestFilter日志级别
+    root: warn # 根日志级别
+    com.yys: debug # Mapper日志级别
 
 # MyBatis-Plus配置
 mybatis-plus:
@@ -86,13 +86,13 @@ mybatis-plus:
 media:
   id: zlmediakit-local
   # [必须修改] zlm服务器的内网IP
-  ip: 127.0.0.1
+  ip: 192.168.71.24
   # [必须修改] zlm服务器的http.port
   http-port: 8080
   http-nginx: zlmediakiturl
   # [必选] zlm服务器的hook.admin_params=secret
 #  secret: qdI86cUDGZKyYzUdbboc21miNA9yvW7n
-  secret: YWjABU3NO2KD8j0C9wthoyojvJDE6dtI
+  secret: qdI86cUDGZKyYzUdbboc21miNA9yvW7n
   # 启用多端口模式, 多端口模式使用端口区分每路流，兼容性更好。 单端口使用流的ssrc区分， 点播超时建议使用多端口测试
   rtp:
     # [可选] 是否启用多端口模式, 开启后会在portRange范围内选择端口用于媒体流传输
@@ -103,11 +103,11 @@ media:
     send-port-range: 50000,55000 # 端口范围
 # 自定义配置
 stream:
-  python-url: http://127.0.0.1:5050 # Python服务URL
+  python-url: http://192.168.71.125:5055 # Python服务URL
   warningindex: warning_table
   rabbitsender: warning
   minio:
-    endpoint: http://localhost:9000
+    endpoint: http://192.168.71.25:9000
     access-key: admin
     secret-key: admin123
     imgbucket:

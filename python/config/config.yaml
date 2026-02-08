@@ -6,18 +6,18 @@ minio:
   secure: false
 
 rabbitmq:
-  host: 127.0.0.1
+  host: 192.168.71.24
   port: 5672
   username: guest
   password: guest
   queue: training_updates
 
 mysql:
-  host: 127.0.0.1
+  host: 192.168.71.25
   port: 3306
   username: root
-  password: '123456'
-  database: yys_aivideo_free
+  password: config5566
+  database: yys_aivideos
 
 
 zlm:

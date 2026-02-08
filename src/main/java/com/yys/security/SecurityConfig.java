@@ -1,6 +1,6 @@
 package com.yys.security;
 
-import com.yys.config.JwtRequestFilter;
+import com.yys.filter.JwtRequestFilter;
 import com.yys.service.security.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;

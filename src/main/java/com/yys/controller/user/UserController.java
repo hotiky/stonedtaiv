@@ -2,6 +2,7 @@ package com.yys.controller.user;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.yys.context.UserContextHolder;
 import com.yys.entity.result.Result;
 import com.yys.entity.user.AiUser;
 import com.yys.service.security.JwtService;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -217,4 +219,38 @@ public class UserController {
             return JSON.toJSONString(Result.success(500,"获取角色失败：" + e.getMessage(),0,"获取角色失败：" + e.getMessage()));
         }
     }
+
+    @GetMapping("/queryById")
+    public String queryById(@RequestParam("id") Integer id) {
+        AiUser user = userService.getById(id);
+        if (user == null) {
+            return JSON.toJSONString(Result.success(500,"用户不存在",0,null));
+        }
+
+        AiUser result = userService.login(user);
+
+        return JSON.toJSONString(Result.success("查询用户成功",1,result));
+    }
+
+    @GetMapping("getUserInfo")
+    public Result getUserInfo() {
+        Integer userId = UserContextHolder.get().getUserId();
+        try {
+            QueryWrapper<AiUser> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("user_id", userId);
+            AiUser apiClient = userService.getOne(queryWrapper);
+            
+            if (apiClient == null) {
+                return Result.error(500, "用户不存在", 0, null);
+            }
+
+            return Result.success("获取用户信息成功", 1, apiClient);
+
+        } catch (ExpiredJwtException e) {
+            return Result.error(500, "Token已过期，请重新登录", 0, null);
+        } catch (Exception e) {
+            return Result.error(500, "获取用户信息失败：" + e.getMessage(), 0, "获取用户信息失败：" + e.getMessage());
+        }
+    }
+
 }

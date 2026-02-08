@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.yys.util.ModelUtils.getModelIdList;
 
@@ -57,18 +58,19 @@ public class pythonmsgConsumer {
             List<Integer> modelsId = getModelIdList(detectionTask.getIds());
             List<AiModel> aiModels = aiModelService.getModelByModelList(modelsId);
 
-            StringBuilder modelName = new StringBuilder();
-
-            for (AiModel aiModel : aiModels) {
-                modelName.append(aiModel.getModelName()).append(",");
-            }
+//            StringBuilder modelName = new StringBuilder();
+//
+//            for (AiModel aiModel : aiModels) {
+//                modelName.append(aiModel.getModelName()).append(",");
+//            }
+            List<String> modelName = aiModels.stream().map(AiModel::getModel).collect(Collectors.toList());
 
             // 创建警告表
             WarningTable warningTable = new WarningTable();
             warningTable.setId(getCurrentTimestampUsingInstant());
             warningTable.setCameraPosition(detectionTask.getCameraPosition());
             warningTable.setMonitoringTask(rabbitMsg.getTaskId());
-            warningTable.setAlertType(modelName.toString());
+            warningTable.setAlertType(modelName);
             warningTable.setAlertLevel(detectionTask.getAlertLevel());
             warningTable.setAlertTime(rabbitMsg.getTimestamp());
 

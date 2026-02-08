@@ -5,6 +5,7 @@ import com.yys.entity.result.Result;
 import com.yys.entity.zlm.AiZlm;
 import com.yys.service.zlm.AiZlmService;
 import com.yys.service.zlm.ZlmediakitService;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/streams")
 @CrossOrigin
+@Slf4j
 public class StreamController {
 
     private static final Logger logger = LoggerFactory.getLogger(StreamController.class);
@@ -35,6 +37,7 @@ public class StreamController {
      */
     @PostMapping("/Preview")
     public String startStream(@RequestBody Map<String, Object> requestBody) {
+        log.debug("启动视频流预览接口请求参数为：{}",requestBody);
         // 从请求体中获取视频流地址
         String stream = (String) requestBody.get("videostream");
 
@@ -46,7 +49,7 @@ public class StreamController {
 
         // 调用 ZLMediaKit 服务，获取视频流的播放URL
         String videoUrl = zlmediakitService.getVideo(aiZlm);
-
+        log.debug("调用 ZLMediaKit 服务，获取视频流的播放URL：{}",videoUrl);
         if (videoUrl != null) {
             // 如果获取到视频流URL，返回成功信息
             return JSON.toJSONString(Result.success(200, "启动成功", 1, videoUrl));
