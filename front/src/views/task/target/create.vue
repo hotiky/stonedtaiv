@@ -157,29 +157,26 @@ export default {
     components: { livePlayer },
     props: {},
     data() {
-        const defaultForm = () => ({
-            taskName: '',
-            taskDesc: '',
-            taskLevel: '',
-            detectType: '',
-            model: [],
-            location: [],
-            rateLevel: "0",
-            targetOperator: "1",
-            targetNumber: '',
-            stayTiming: '',
-            stayTimeUnit: '秒钟',
-            leaveTiming: '',
-            leaveTimeUnit: '秒钟',
-            email: '',
-            taskStatus: '',
-        });
         return {
             pageTitle: "添加目标检测",
             taskName: "",
             loading: false,
-            defaultForm,
-            form: defaultForm(),
+            form: {
+                taskName: '',
+                taskDesc: '',
+                taskLevel: '',
+                detectType: '',
+                model: [],
+                location: [],
+                rateLevel: "0",
+                targetOperator: "1",
+                targetNumber: '',
+                stayTiming: '',
+                stayTimeUnit: '秒钟',
+                leaveTiming: '',
+                leaveTimeUnit: '秒钟',
+                taskStatus: '',
+            },
             modelPlaceholder: "请选择算法模型(最多一个)",
             modelLimit: 1,
             rules: {
@@ -244,12 +241,16 @@ export default {
         };
     },
     created() {
-        this.applyRouteQuery(this.$route);
-    },
-    beforeRouteUpdate(to, from, next) {
-        // Same path, different query (?id=...) will reuse this component instance.
-        this.applyRouteQuery(to);
-        next();
+        if (this.$route.query.id) {
+            this.pageTitle = "编辑" + this.pageTitle.slice(2);
+            this.checkedTaskId = this.$route.query.id;
+        }
+
+        if (this.$route.query.name) {
+            this.taskName = this.$route.query.name;
+        }
+
+        this.initLoading();
     },
     mounted() {
         //监听全局的点击事件 移除标注框高亮效果
@@ -261,38 +262,15 @@ export default {
     watch: {},
     computed: {},
     methods: {
-        applyRouteQuery(route) {
-            const id = route && route.query ? route.query.id : null;
-            const name = route && route.query ? route.query.name : null;
-
-            this.checkedTaskId = id ? String(id) : null;
-            this.taskName = name ? String(name) : "";
-            this.pageTitle = this.checkedTaskId ? "编辑目标检测" : "添加目标检测";
-
-            // Clear any stale state when switching between add/edit or between ids.
-            this.form = this.defaultForm();
-            this.modelPlaceholder = "请选择算法模型(最多一个)";
-            this.modelLimit = 1;
-            this.markList = [];
-            this.tempMarkList = [];
-            this.activeFrameIndex = null;
-            this.streamId = null;
-            this.streamUrl = "";
-
-            this.initLoading();
-        },
         initLoading() {
-            this.loading = true;
-            this.modelList = [];
-            this.locationList = [];
-
             var request = [getAllAlgorithm(), getCameraList()];
             if (this.checkedTaskId) {
                 request.push(getTaskDetail({ Id: this.checkedTaskId }))
             }
             Promise.all(request).then(results => {
+                this.drawerVisible = true;
                 if (results[0].code == 200) {
-                    if (results[0].data && results[0].data.length > 0) {
+                    if (results[0].data.length > 0) {
                         results[0].data.forEach(item => {
                             this.modelList.push({ label: item.modelName, value: item.id });
                         })
@@ -300,22 +278,20 @@ export default {
                 }
 
                 if (results[1].code == 200) {
-                    if (results[1].data && results[1].data.length > 0) {
+                    if (results[1].data.length > 0) {
                         results[1].data.forEach(item => {
                             var obj = { label: item.groupName, value: item.groupName };
                             var children = [];
-                            if (item.cameras && item.cameras.length > 0) {
-                                item.cameras.forEach(child => {
-                                    var childObj = { label: child.cameraLocation, value: child.id, streamId: child.zlmId, streamUrl: child.zlmUrl };
-                                    if (child.cameraStatus != undefined) {
-                                        childObj.status = child.cameraStatus;
-                                    }
-                                    if (child.videoScale != undefined) {
-                                        childObj.videoScale = child.videoScale;
-                                    }
-                                    children.push(childObj);
-                                });
-                            }
+                            item.cameras.forEach(child => {
+                                var childObj = { label: child.cameraLocation, value: child.id, streamId: child.zlmId, streamUrl: child.zlmUrl };
+                                if (child.cameraStatus != undefined) {
+                                    childObj.status = child.cameraStatus;
+                                }
+                                if (child.videoScale != undefined) {
+                                    childObj.videoScale = child.videoScale;
+                                }
+                                children.push(childObj);
+                            });
                             obj.children = children;
                             this.locationList.push(obj);
                         });
@@ -323,56 +299,20 @@ export default {
                 }
 
                 if (this.checkedTaskId) {
-                    // Compatible with:
-                    // - normal interceptor response: { code, data, msg }
-                    // - axios error.response: { data: { code, data, msg }, ... }
-                    // - (rare) raw task object response: { id, taskName, ... }
-                    const detailBody = (results[2] && results[2].code !== undefined)
-                        ? results[2]
-                        : (results[2] && results[2].data && results[2].data.code !== undefined)
-                            ? results[2].data
-                            : null;
-                    const taskInfo = detailBody
-                        ? (detailBody.code == 200 ? detailBody.data : null)
-                        : (results[2] && typeof results[2] === 'object' && (results[2].id || results[2].taskName) ? results[2] : null);
-
-                    if (taskInfo) {
+                    if (results[2].code == 200) {
+                        var taskInfo = results[2].data;
                         if (Object.keys(taskInfo).length > 0) {
                             this.form.taskName = taskInfo.taskName;
                             this.form.taskDesc = taskInfo.taskDescription ? taskInfo.taskDescription : "";
                             this.form.taskLevel = taskInfo.alertLevel;
-                            this.form.model = taskInfo.ids ? (taskInfo.ids.indexOf(",") > -1 ? taskInfo.ids.split(",").map(item => {
-                                var parsed = JSON.parse(item);
-                                var matched = this.modelList.find(m => m.value == parsed);
-                                return matched ? matched.value : parsed;
-                            }) : (() => {
-                                var parsed = JSON.parse(taskInfo.ids);
-                                var matched = this.modelList.find(m => m.value == parsed);
-                                return [matched ? matched.value : parsed];
-                            })()) : [];
+                            this.form.model = /,/.test(taskInfo.ids) ? taskInfo.ids = taskInfo.ids.split(",").map((item) => item = JSON.parse(item)) : [JSON.parse(taskInfo.ids)];
                             this.form.email = taskInfo.notificationEmail;
-                            // 通过 cameraId 从 locationList 中反查 groupName 和流地址
-                            var matchedGroupName = "";
-                            var matchedStreamId = null;
-                            var matchedStreamUrl = "";
-                            for (var i = 0; i < this.locationList.length; i++) {
-                                var group = this.locationList[i];
-                                for (var j = 0; j < group.children.length; j++) {
-                                    if (group.children[j].value == taskInfo.cameraId) {
-                                        matchedGroupName = group.value;
-                                        matchedStreamId = group.children[j].streamId;
-                                        matchedStreamUrl = group.children[j].streamUrl;
-                                        break;
-                                    }
-                                }
-                                if (matchedGroupName) break;
-                            }
-                            this.form.location = [matchedGroupName, taskInfo.cameraId];
+                            this.form.location[0] = taskInfo.groupName;
+                            this.form.location[1] = taskInfo.cameraId;
                             this.form.detectType = JSON.stringify(taskInfo.frameSelect);
                             this.form.rateLevel = JSON.stringify(taskInfo.frameInterval);
-                            this.handleDetectTypeChange(this.form.detectType);
                             if (this.form.detectType == 2) {
-                                this.form.targetNumber = taskInfo.targetNumber !== undefined ? String(taskInfo.targetNumber) : '';
+                                this.form.targetNumber = taskInfo.targetNumber;
                                 if (taskInfo.setTime) {
                                     if (taskInfo.setTime <= 60) {
                                         this.form.stayTiming = taskInfo.setTime;
@@ -387,7 +327,7 @@ export default {
                                 }
                             }
                             if (this.form.detectType == 3) {
-                                this.form.targetNumber = taskInfo.targetNumber !== undefined ? String(taskInfo.targetNumber) : '';
+                                this.form.targetNumber = taskInfo.targetNumber;
                                 if (taskInfo.setTime) {
                                     if (taskInfo.setTime <= 60) {
                                         this.form.leaveTiming = taskInfo.setTime;
@@ -403,8 +343,8 @@ export default {
                             }
 
                             this.$nextTick(() => {
-                                this.streamId = matchedStreamId;
-                                this.streamUrl = matchedStreamUrl;
+                                this.streamId = taskInfo.zlmId;
+                                this.streamUrl = taskInfo.zlmUrl;
                                 this.initDrawReact();
                                 if (taskInfo.frameBoxs) {
                                     this.tempMarkList = JSON.parse(taskInfo.frameBoxs);
@@ -413,8 +353,6 @@ export default {
                         }
                     }
                 }
-            }).catch(err => {
-                console.error("initLoading error:", err);
             }).finally(() => {
                 this.loading = false;
             })
@@ -1692,12 +1630,10 @@ export default {
 
             .box-selection {
                 position: relative;
-                height: 400px;
 
                 video {
                     background: #1e1e1e;
                     width: 100%;
-                    height: 100%;
                 }
 
 
