@@ -43,6 +43,10 @@ Vue.use(Viewer, {
 import fullscreen from "vue-fullscreen";
 Vue.use(fullscreen);
 
+// 大屏自适应缩放
+import VScaleScreen from 'v-scale-screen';
+Vue.use(VScaleScreen);
+
 //无限滚动插件
 import VueSeamlessScroll from "vue-seamless-scroll";
 Vue.component("vue-seamless-scroll", VueSeamlessScroll);

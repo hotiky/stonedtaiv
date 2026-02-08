@@ -1,4 +1,7 @@
 module.exports = {
+  // Vue CLI 4 (webpack 4) can't parse some modern syntax shipped by newer deps
+  // unless they're run through Babel.
+  transpileDependencies: ["highcharts"],
   productionSourceMap: false, //打包不生成map文件
   configureWebpack: {
     devtool: "none", //在控制台source中隐藏webpack代码

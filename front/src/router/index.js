@@ -21,6 +21,11 @@ const routes = [
     component: () => import("../views/prompt.vue"),
   },
   {
+    path: "/dataView",
+    name: "dataView",
+    component: () => import("../views/dataView/index.vue"),
+  },
+  {
     path: "/",
     redirect: "/billboards",
     name: "home",
