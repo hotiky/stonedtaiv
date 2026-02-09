@@ -6,7 +6,10 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from config.config import ZLM_HOST, ZLM_PORT, ZLM_SECRET
+from util.yamlConfig import read_config
+
+# from config.config import ZLM_HOST, ZLM_PORT, ZLM_SECRET
+
 
 # 日志初始化
 logger = logging.getLogger("zlm_api")
@@ -16,8 +19,15 @@ formatter = logging.Formatter("%(asctime)s [ZLM] %(levelname)s: %(message)s")
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 
-ZLM_BASE_URL = f"http://{ZLM_HOST}:{ZLM_PORT}"
 
+config = read_config()
+sql_config = config['zlm']
+
+ZLM_HOST = os.getenv('ZLM_HOST', sql_config['host'])
+ZLM_PORT = os.getenv('ZLM_PORT', sql_config['port'])
+ZLM_SECRET = os.getenv('ZLM_SECRET', sql_config['secret'])
+
+ZLM_BASE_URL = f"http://{ZLM_HOST}:{ZLM_PORT}"
 
 # 配置验证
 if not all([ZLM_HOST, ZLM_PORT, ZLM_SECRET]):

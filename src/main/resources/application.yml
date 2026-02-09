@@ -103,7 +103,7 @@ media:
     send-port-range: 50000,55000 # 端口范围
 # 自定义配置
 stream:
-  python-url: http://127.0.0.1:5050 # Python服务URL
+  python-url: http://127.0.0.1:5000 # Python服务URL
   warningindex: warning_table
   rabbitsender: warning
   minio:

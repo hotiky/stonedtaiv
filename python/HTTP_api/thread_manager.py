@@ -5,8 +5,8 @@ import random
 import string
 import time
 
-from video_processor import process_video_stream,process_video_frame_stream
-
+from util.zlmUtil import process_zlm_url
+from video_processor import process_video_stream, process_video_frame_stream, process_video_stream_with_streamprocessor
 
 #
 # 设置日志基本配置
@@ -27,6 +27,16 @@ def start_thread(rtsp_url, labels, taskId):
     thread = threading.Thread(target=process_video_stream, args=(name, rtsp_url, labels, stop_event, taskId))
     threads[name] = {"thread": thread, "stop_event": stop_event}
     thread_data[name] = {"rtsp_url": rtsp_url, "model_paths": labels}
+    thread.start()
+    return name
+
+def start_thread(rtsp_url, zlm_url, labels, taskId):
+    name = generate_random_name()
+    stop_event = threading.Event()
+    zlm_url = process_zlm_url(zlm_url)
+    thread = threading.Thread(target=process_video_stream_with_streamprocessor, args=(name, rtsp_url, zlm_url, labels, stop_event, taskId))
+    threads[name] = {"thread": thread, "stop_event": stop_event}
+    thread_data[name] = {"rtsp_url": rtsp_url, "zlm_url": zlm_url, "model_paths": labels}
     thread.start()
     return name
 
@@ -84,6 +94,7 @@ def get_thread_status(thread_name):
                 "details": {
                     "name": thread_name,
                     "rtsp_url": thread_data.get(thread_name, {}).get("rtsp_url"),
+                    "zlm_url": thread_data.get(thread_name, {}).get("zlm_url"),
                     "model_paths": thread_data.get(thread_name, {}).get("model_paths")
                 }
             }

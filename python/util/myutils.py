@@ -61,19 +61,20 @@ def show_frame(frame, display_width, display_height, i):
     cv2.imshow(f"RTSP Stream {i}", resized_frame)
     cv2.resizeWindow(f"RTSP Stream {i}", display_width, display_height)
 
-def send_json_record(video_filename, image_filename, video_stream, timestamp, model_paths,taskId, index):
+def send_json_record(video_filename, image_filename, video_stream, timestamp, model_paths, taskId, index, alert_id=None):
     record = {
         "videoPath": video_filename,
         "imgPath": image_filename,
-        "rtspUrl": video_stream,
+        # "rtspUrl": video_stream,
         "timestamp": time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(timestamp)),
-        "model": split_string(model_paths),
+        # "model": split_string(model_paths),
         "taskId": taskId,
-        "index": index
+        # "index": index,
+        "alertId": alert_id
     }
     send_to_the_rabbitmq('json_queuevideo', record)
 
-def send_json_box_record(video_path, image_path, rtsp_url, timestamp, model_paths, task_id, unique_id):
+def send_json_box_record(video_path, image_path, rtsp_url, timestamp, model_paths, task_id, alert_id):
     """
     发送记录数据。
 
@@ -84,14 +85,14 @@ def send_json_box_record(video_path, image_path, rtsp_url, timestamp, model_path
         timestamp (int): 时间戳。
         model_paths (list): 模型路径列表。
         task_id (str): 任务 ID。
-        unique_id (str): 图片和视频关联的唯一标识符。
+        alert_id (str): 告警唯一标识符，用于关联同一次告警的图片和视频。
     """
     data = {
         "taskId": task_id,
         "timestamp": time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(timestamp)),
         "rtspUrl": rtsp_url,
         "model": split_string(model_paths),
-        "uniqueId": unique_id,
+        "alertId": alert_id,  # 使用alertId替代原来的uniqueId
     }
 
     if video_path:

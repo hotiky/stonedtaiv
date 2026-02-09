@@ -73,17 +73,19 @@ public class pythonmsgConsumer {
             warningTable.setAlertType(modelName);
             warningTable.setAlertLevel(detectionTask.getAlertLevel());
             warningTable.setAlertTime(rabbitMsg.getTimestamp());
+            String alertId = rabbitMsg.getAlertId();
+            warningTable.setAlertId(alertId);
 
-            String uuid = rabbitMsg.getUniqueId();
+//            String uuid = rabbitMsg.getUniqueId();
 
             if (rabbitMsg.getVideoPath()==null){
                 //保存图片
                 warningTable.setCapturedImage(rabbitMsg.getImgPath());
                 WarningTable savewarningTable= warningTableService.saveWarningTable(warningTable);
                 String Id=savewarningTable.getId();
-                radisService.setWarningTableId(uuid,Id);
+                radisService.setWarningTableId(alertId,Id);
             } else if (rabbitMsg.getImgPath()==null) {
-                String guid = radisService.getWarningTableId(uuid);
+                String guid = radisService.getWarningTableId(alertId);
                 WarningTable warningTablevideo = warningTableService.getWarningTable(guid);
                 warningTablevideo.setCapturedVideo(rabbitMsg.getVideoPath());
                 warningTableService.saveWarningTable(warningTablevideo);

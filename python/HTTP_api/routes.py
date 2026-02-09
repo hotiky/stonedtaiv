@@ -28,24 +28,37 @@ def setup_routes(app):
             logging.info(f"[/start_stream] 解析参数 - rtsp_url: {rtsp_url}, zlm_url: {zlm_url}, labels: {labels}, task_id: {task_id}, frame_select: {frame_select}")
             
             # 参数验证
-            if frame_select == 1:
-                if not rtsp_url or not labels:
-                    error_msg = "rtsp_url和labels是必需的"
-                    logging.error(f"[/start_stream] 参数验证失败: {error_msg}")
-                    return jsonify({"error": error_msg}), 400
-                logging.info("[/start_stream] 启动普通线程模式")
-                name = start_thread(rtsp_url, labels, task_id)
-            elif frame_select > 1:
-                if not rtsp_url or not labels:
-                    error_msg = "rtsp_url和labels是必需的"
-                    logging.error(f"[/start_stream] 参数验证失败: {error_msg}")
-                    return jsonify({"error": error_msg}), 400
-                logging.info("[/start_stream] 启动帧选择线程模式")
-                name = start_frame_thread(rtsp_url, zlm_url, labels, task_id, frame_boxs, frame_select, interval_time, frame_interval)
-            else:
-                error_msg = f"无效的frame_select值: {frame_select}"
+            if not rtsp_url or not labels:
+                error_msg = "rtsp_url和labels是必需的"
                 logging.error(f"[/start_stream] 参数验证失败: {error_msg}")
                 return jsonify({"error": error_msg}), 400
+            
+            # 如果没有提供zlm_url，则使用rtsp_url作为默认值
+            if not zlm_url:
+                zlm_url = rtsp_url
+                logging.info(f"[/start_stream] 未提供zlm_url，使用rtsp_url作为默认值: {zlm_url}")
+            
+            logging.info("[/start_stream] 启动StreamProcessor线程模式")
+            name = start_thread(rtsp_url, zlm_url, labels, task_id)
+
+            # if frame_select == 1:
+            #     if not rtsp_url or not labels:
+            #         error_msg = "rtsp_url和labels是必需的"
+            #         logging.error(f"[/start_stream] 参数验证失败: {error_msg}")
+            #         return jsonify({"error": error_msg}), 400
+            #     logging.info("[/start_stream] 启动普通线程模式")
+            #     name = start_thread(rtsp_url, labels, task_id)
+            # elif frame_select > 1:
+            #     if not rtsp_url or not labels:
+            #         error_msg = "rtsp_url和labels是必需的"
+            #         logging.error(f"[/start_stream] 参数验证失败: {error_msg}")
+            #         return jsonify({"error": error_msg}), 400
+            #     logging.info("[/start_stream] 启动帧选择线程模式")
+            #     name = start_frame_thread(rtsp_url, zlm_url, labels, task_id, frame_boxs, frame_select, interval_time, frame_interval)
+            # else:
+            #     error_msg = f"无效的frame_select值: {frame_select}"
+            #     logging.error(f"[/start_stream] 参数验证失败: {error_msg}")
+            #     return jsonify({"error": error_msg}), 400
             
             # 记录成功结果
             success_response = {"thread_name": name}

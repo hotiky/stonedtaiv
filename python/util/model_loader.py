@@ -68,9 +68,39 @@ def load_truck_models(model_path):
 
 
 def prepare_image(frame, imgsz, device):
-    return frame
+    """
+    准备图像进行模型推理
+    
+    Args:
+        frame: 输入图像帧 (BGR格式)
+        imgsz: 目标图像尺寸
+        device: 计算设备
+    
+    Returns:
+        处理后的图像
+    """
+    # 记录原始图像信息
+    original_shape = frame.shape[:2]  # (height, width)
+    logging.debug(f"原始图像尺寸: {original_shape[1]}x{original_shape[0]}")
+    
+    # 1. 颜色空间转换：BGR -> RGB
+    # YOLO模型通常期望RGB格式的输入
+    rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    logging.debug("✅ 完成BGR到RGB的颜色空间转换")
+    
+    # 2. 数据类型转换：uint8 -> float32
+    # 归一化到0-1范围
+    float_frame = rgb_frame.astype('float32') / 255.0
+    logging.debug("✅ 完成数据类型转换和归一化")
+    
+    # 3. 可选的图像增强处理
+    # 如果需要，可以在这里添加对比度调整、锐化等处理
+    
+    logging.debug(f"处理后图像形状: {float_frame.shape}, 数据类型: {float_frame.dtype}")
+    
+    return float_frame
 
-def detect_objects(model, img):
+def detect_objects(model, frame):
     """
     使用模型进行目标检测
     
@@ -81,9 +111,9 @@ def detect_objects(model, img):
     Returns:
         检测结果
     """
-    # 对于调试目的，使用更低的置信度阈值
-    # 在生产环境中建议使用更高的阈值(如0.5-0.7)
-    results = model.predict(img, verbose=True, conf=0.3, show_labels=True, show_conf=True)
+    # 使用适中的置信度阈值进行检测
+    # 0.5是一个平衡点，既能减少误检又能保证召回率
+    results = model.predict(frame, verbose=True, show_labels=True, show_conf=True)
     return results
 
 

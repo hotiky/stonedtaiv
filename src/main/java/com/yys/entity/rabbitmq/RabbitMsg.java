@@ -8,6 +8,7 @@ public class RabbitMsg {
     private String timestamp;
     private String videoPath;
     private String imgPath;
-    private String uniqueId;
+//    private String uniqueId;
+    private String alertId;
 }
 

@@ -15,7 +15,8 @@ from util.myutils import create_output_dirs, setup_rtsp_streams, send_json_recor
 from util.model_loader import load_models, prepare_image, detect_objects
 from util.createbox import plot_one_box,plot_frame_box
 from util.uploader import initialize_minio_client, setup_minio_bucket, upload_to_minio
-
+from util.videoUtil import StreamProcessor
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # 初始化 MinIO 客户端
 minio_client = initialize_minio_client()
@@ -36,6 +37,254 @@ def save_frames_to_disk(frames, temp_dir):
 def cleanup_temp_files(temp_dir):
     if os.path.exists(temp_dir):
         shutil.rmtree(temp_dir)
+
+def process_video_stream_with_streamprocessor(name, rtsp_url, zlm_url, model_paths, stop_event, taskId):
+    """
+    使用StreamProcessor处理视频流的主要函数，优先使用ZLM流
+    
+    Args:
+        name: 处理任务名称
+        rtsp_url: 摄像头原始RTSP流地址
+        zlm_url: ZLMediaKit播放地址
+        model_paths: 模型路径列表
+        stop_event: 停止事件
+        taskId: 任务ID
+    """
+    logging.info(f"[{taskId}] 开始处理视频流任务(使用StreamProcessor): {name}")
+    logging.info(f"[{taskId}] RTSP地址: {rtsp_url}")
+    logging.info(f"[{taskId}] ZLM地址: {zlm_url}")
+    logging.info(f"[{taskId}] 使用模型数量: {len(model_paths)}")
+    logging.info(f"[{taskId}] 模型路径: {model_paths}")
+
+    # 加载模型
+    logging.info(f"[{taskId}] 正在加载AI模型...")
+    models, device, imgsz = load_models(model_paths)
+    logging.info(f"[{taskId}] 模型加载完成，设备: {device}")
+    
+    # 记录每个模型的信息
+    for i, model in enumerate(models):
+        logging.info(f"[{taskId}] 模型 {i+1}: {model.names if hasattr(model, 'names') else 'Unknown'}")
+
+    # 初始化StreamProcessor
+    logging.info(f"[{taskId}] 正在初始化StreamProcessor...")
+    stream_processor = StreamProcessor(
+        zlm_url=zlm_url,
+        camera_url=rtsp_url,
+        frame_queue_size=100,
+        reconnect_interval=5,
+        proxy_retry_delay=30,
+        frame_timeout=20,
+        frame_skip=0
+    )
+    
+    # 启动流处理器
+    if not stream_processor.start():
+        logging.error(f"[{taskId}] StreamProcessor启动失败!")
+        return
+    
+    logging.info(f"[{taskId}] StreamProcessor初始化成功")
+    
+    # 初始化参数
+    buffer_frames = []
+    recording = False
+    frame_count = 0
+    first_detected_frame = None
+    detection_history = []  # 记录检测历史
+    frame_index = 0  # 帧索引计数器
+    
+    logging.info(f"[{taskId}] 参数初始化完成")
+    logging.info(f"[{taskId}] 开始处理视频流...")
+
+    # 创建临时帧存储目录
+    temp_dir = "temp_frames"
+    if not os.path.exists(temp_dir):
+        os.makedirs(temp_dir)
+        logging.info(f"[{taskId}] 创建临时目录: {temp_dir}")
+
+    # 主循环，处理视频流直到停止事件触发
+    while not stop_event.is_set():
+        # 从StreamProcessor获取帧
+        frame_data, timestamp = stream_processor.get_frame(block=True, timeout=1.0)
+        
+        if frame_data is None:
+            logging.warning(f"[{taskId}] 未能获取到帧数据，继续等待...")
+            continue
+            
+        frame = frame_data.copy()
+        frame_index += 1
+        
+        # 对每个模型，准备图像并进行对象检测
+        detected = False
+        current_detections = []  # 当前帧的检测结果
+        
+        for model_idx, model in enumerate(models):
+            # 修复模型名称显示逻辑
+            model_names = getattr(model, 'names', {})
+            if model_names:
+                # 显示第一个类别名称或者类别数量
+                first_class = list(model_names.values())[0] if model_names else f"Model_{model_idx}"
+                model_display = f"{first_class} (共{len(model_names)}个类别)"
+            else:
+                model_display = f"Model_{model_idx}"
+            
+            logging.info(f"[{taskId}] 🔍 使用模型 {model_idx+1} ({model_display}) 进行检测")
+
+            original_shape = frame.shape[:2]  # (height, width)
+            logging.debug(f"原始图像尺寸: {original_shape[1]}x{original_shape[0]}")
+
+            # img = prepare_image(frame, imgsz, device)
+            results = detect_objects(model, frame)
+            
+            # 获取详细的检测结果信息
+            result = results[0]  # 获取第一个结果
+            boxes = result.boxes if hasattr(result, 'boxes') else None
+            
+            # 记录帧处理统计信息
+            frame_detections = []
+            total_detections = len(boxes) if boxes is not None else 0
+            high_conf_count = 0
+            low_conf_count = 0
+            
+            # 记录图像处理信息
+            # original_shape = frame.shape[:2]  # (height, width)
+            # processed_shape = frame.shape[:2] if hasattr(frame, 'shape') else original_shape
+            # logging.info(f"[{taskId}] 📊 帧 {frame_index} 处理信息 - 原始尺寸: {original_shape[1]}x{original_shape[0]}, 处理尺寸: {processed_shape[1]}x{processed_shape[0]}")
+            # logging.info(f"[{taskId}] 📊 帧 {frame_index} 检测统计 - 总检测数: {total_detections}")
+            
+            # 添加诊断信息
+            # if total_detections == 0:
+            #     logging.warning(f"[{taskId}] ⚠️  帧 {frame_index} 无检测结果 - 可能原因分析:")
+            #     logging.warning(f"[{taskId}]    • 模型类别设置: {list(model_names.values()) if model_names else '未知'}")
+            #     logging.warning(f"[{taskId}]    • 置信度阈值: 0.5")
+            #     logging.warning(f"[{taskId}]    • 图像亮度/对比度可能影响检测")
+            #     logging.warning(f"[{taskId}]    • 目标可能超出模型训练范围")
+            
+            if boxes is not None:
+                # 遍历检测结果
+                for det_idx, det in enumerate(boxes):
+                    xyxy = det.xyxy[0].cpu().numpy()  # 获取检测框坐标
+                    conf = det.conf[0].cpu().item()  # 获取置信度
+                    cls = det.cls[0].cpu().item()  # 获取类别编号
+                    
+                    # 记录所有检测结果（不仅仅是高置信度的）
+                    class_name = model.names.get(int(cls), f'Class_{int(cls)}') if hasattr(model, 'names') else f'Class_{int(cls)}'
+                    detection_info = {
+                        'model': model_idx,
+                        'class': class_name,
+                        'confidence': conf,
+                        'bbox': xyxy.tolist(),
+                        'detected': conf > 0.01
+                    }
+                    frame_detections.append(detection_info)
+                    
+                    # 根据置信度分类统计
+                    if conf > 0.01:
+                        detected = True
+                        high_conf_count += 1
+                        label = f'{class_name} {conf:.2f}'
+                        plot_one_box(xyxy, frame, label=label, color=colors(int(cls), True))
+                        logging.info(f"[{taskId}] ✅ 高置信度检测 - 类别:{class_name}, 置信度:{conf:.3f}, 位置:[{int(xyxy[0])},{int(xyxy[1])},{int(xyxy[2])},{int(xyxy[3])}]")
+                    else:
+                        low_conf_count += 1
+                        logging.debug(f"[{taskId}] ⚠️ 低置信度检测 - 类别:{class_name}, 置信度:{conf:.3f}, 位置:[{int(xyxy[0])},{int(xyxy[1])},{int(xyxy[2])},{int(xyxy[3])}]")
+                
+                # 显示详细的检测统计
+                # logging.info(f"[{taskId}] 📈 模型{model_idx+1}详细统计:")
+                logging.info(f"[{taskId}]• 高置信度检测 (>0.1): {high_conf_count} 个")
+                logging.info(f"[{taskId}]• 低置信度检测 (≤0.1): {low_conf_count} 个")
+                logging.info(f"[{taskId}]• 总检测数: {total_detections} 个")
+                
+                # 显示每个检测的详细信息
+                if total_detections > 0:
+                    logging.info(f"[{taskId}] 🎯 详细检测列表:")
+                    for i, det_info in enumerate(frame_detections):
+                        status = "🟢 高置信度" if det_info['detected'] else "🟡 低置信度"
+                        bbox = det_info['bbox']
+                        logging.info(f"[{taskId}]    [{i+1}] {status} | {det_info['class']} | 置信度: {det_info['confidence']:.3f} | 位置: [{int(bbox[0])},{int(bbox[1])},{int(bbox[2])},{int(bbox[3])}]")
+            else:
+                logging.info(f"[{taskId}] ❌ 本帧无检测结果")
+            
+            current_detections.extend(frame_detections)
+        
+        # 更新检测历史（保留最近10帧）
+        detection_history.append({
+            'frame': frame_index,
+            'timestamp': time.time(),
+            'detections': current_detections,
+            'target_detected': detected
+        })
+        if len(detection_history) > 10:
+            detection_history.pop(0)
+
+        # 显示整体帧处理结果
+        if detected:
+            logging.info(f"[{taskId}] 🎉 帧 {frame_index} - 检测到目标! 开始录制流程...")
+        else:
+            logging.info(f"[{taskId}] 💤 帧 {frame_index} - 未检测到目标")
+        
+        # 如果检测到对象
+        if detected:
+            # 如果当前不在录制，则开始录制
+            if not recording:
+                recording = True
+                frame_count = 0  # 重置帧计数
+                buffer_frames = []  # 清空缓冲区
+                first_detected_frame = frame.copy()
+                print("开始录制视频流...")  # 保存第一帧
+            buffer_frames.append(frame)
+        else:
+            # 如果当前在录制，且没有检测到对象
+            if recording:
+                buffer_frames.append(frame)
+                frame_count += 1
+                # 检查是否已处理60帧置信度低于阈值
+                if frame_count >= 30:
+                    recording = False
+                    # 保存帧到磁盘
+                    save_frames_to_disk(buffer_frames, temp_dir)
+                    print("录制视频流已完成...")
+
+                    # 使用 ffmpeg 编码视频
+                    timestamp = int(time.time())
+                    video_filename = f"output_{timestamp}_{taskId}.mp4"
+                    output_file = os.path.join("output_videos", video_filename)
+                    encode_video_with_ffmpeg(temp_dir, output_file)
+                    print(f"已保存视频 {output_file}")
+
+                    # 保存并上传第一帧图片
+                    image_filename = f"frame_{timestamp}_{taskId}.jpg"
+                    image_path = os.path.join("output_img", image_filename)
+                    cv2.imwrite(image_path, first_detected_frame)
+                    i_path = upload_to_minio(image_path, "img", image_filename, minio_client)
+                    print(f"已保存并上传第一帧图片 {image_path} 到 MinIO")
+
+                    # 上传视频到 MinIO
+                    v_path = upload_to_minio(output_file, "video", video_filename, minio_client)
+                    video_path = f"/{v_path}"
+                    img_path = f"/{i_path}"
+                    # 为传统录制模式生成alertId
+                    alert_id = str(uuid.uuid4())
+                    send_json_record(video_path, img_path, rtsp_url, timestamp, model_paths, taskId, 0, alert_id)
+
+                    # 清空缓冲区，防止旧帧残留
+                    buffer_frames = []
+                    first_detected_frame = None
+                    frame_count = 0  # 重置不活动计数器
+
+                    # 删除临时文件
+                    cleanup_temp_files(temp_dir)
+    
+    # 停止StreamProcessor并释放资源
+    logging.info(f"[{taskId}] 正在停止StreamProcessor...")
+    stream_processor.stop()
+    logging.info(f"[{taskId}] StreamProcessor已停止")
+    
+    # 清理其他资源
+    logging.info(f"[{taskId}] 正在释放其他资源...")
+    cv2.destroyAllWindows()
+    logging.info(f"[{taskId}] OpenCV窗口已关闭")
+    logging.info(f"[{taskId}] 视频流处理任务完成 - 总处理帧数: {frame_index}")
+
 
 def process_video_stream(name, rtsp_url, model_paths, stop_event, taskId):
     """
@@ -157,6 +406,14 @@ def process_video_stream(name, rtsp_url, model_paths, stop_event, taskId):
             
             logging.info(f"[{taskId}] 📊 帧 {frame_index} 检测统计 - 总检测数: {total_detections}")
             
+            # 添加诊断信息
+            # if total_detections == 0:
+            #     logging.warning(f"[{taskId}] ⚠️  帧 {frame_index} 无检测结果 - 可能原因分析:")
+            #     logging.warning(f"[{taskId}]    • 模型类别设置: {list(model_names.values()) if model_names else '未知'}")
+            #     logging.warning(f"[{taskId}]    • 置信度阈值: 0.5")
+            #     logging.warning(f"[{taskId}]    • 图像亮度/对比度可能影响检测")
+            #     logging.warning(f"[{taskId}]    • 目标可能超出模型训练范围")
+            
             if boxes is not None:
                 # 遍历检测结果
                 for det_idx, det in enumerate(boxes):
@@ -171,12 +428,12 @@ def process_video_stream(name, rtsp_url, model_paths, stop_event, taskId):
                         'class': class_name,
                         'confidence': conf,
                         'bbox': xyxy.tolist(),
-                        'detected': conf > 0.5
+                        'detected': conf > 0.01
                     }
                     frame_detections.append(detection_info)
                     
                     # 根据置信度分类统计
-                    if conf > 0.5:
+                    if conf > 0.01:
                         detected = True
                         high_conf_count += 1
                         label = f'{class_name} {conf:.2f}'
@@ -188,8 +445,8 @@ def process_video_stream(name, rtsp_url, model_paths, stop_event, taskId):
                 
                 # 显示详细的检测统计
                 logging.info(f"[{taskId}] 📈 模型{model_idx+1}详细统计:")
-                logging.info(f"[{taskId}]    • 高置信度检测 (>0.5): {high_conf_count} 个")
-                logging.info(f"[{taskId}]    • 低置信度检测 (≤0.5): {low_conf_count} 个")
+                logging.info(f"[{taskId}]    • 高置信度检测 (>0.01): {high_conf_count} 个")
+                logging.info(f"[{taskId}]    • 低置信度检测 (≤0.01): {low_conf_count} 个")
                 logging.info(f"[{taskId}]    • 总检测数: {total_detections} 个")
                 
                 # 显示每个检测的详细信息
@@ -369,7 +626,7 @@ def process_video_frame_stream(name, rtsp_url, zlm_url, model_paths, stop_event,
                 timestamp=timestamp,
                 model_paths=model_paths,
                 task_id=taskId,
-                unique_id=record_uuid
+                alert_id=record_uuid  # 使用record_uuid作为alertId
             )
             print("已上传图片并发送信息到 RabbitMQ。")
 
@@ -395,7 +652,7 @@ def process_video_frame_stream(name, rtsp_url, zlm_url, model_paths, stop_event,
                 timestamp=int(time.time()),
                 model_paths=model_paths,
                 task_id=taskId,
-                unique_id=record_uuid
+                alert_id=record_uuid  # 使用record_uuid作为alertId
             )
             print("已上传视频并发送信息到 RabbitMQ。")
             imgid = 0
@@ -436,8 +693,8 @@ def analyze_frame_target_entry(taskId, frame, models, frame_boxs, imgsz, device,
             conf = det.conf[0].cpu().item()
             cls = det.cls[0].cpu().item()
 
-            # 如果置信度大于0.5，检查目标是否在框内
-            if conf > 0.5:
+            # 如果置信度大于0.3，检查目标是否在框内
+            if conf > 0.01:
                 target_in_box = any(is_within_box(xyxy, box) for box in frame_boxs)
 
                 if target_in_box:  # 目标在框内
@@ -511,7 +768,7 @@ def analyze_frame_target_absence(frame, models, frame_boxs, imgsz, device,
             conf = det.conf[0].cpu().item()
             cls = det.cls[0].cpu().item()
 
-            if conf > 0.5:  # 置信度筛选
+            if conf > 0.01:  # 置信度筛选
                 if any(is_within_box(xyxy, box) for box in frame_boxs):  # 目标在框内
                     detected = True
                     # 绘制目标框
