@@ -1,5 +1,5 @@
 //api请求地址
-// var baseURL = window.location.origin + "/api";
-var baseURL = "http://192.168.71.125:35355/api";
+var baseURL = window.location.origin + "/api";
+// var baseURL = "http://127.0.0.1:35251/api";
 
 export default baseURL;

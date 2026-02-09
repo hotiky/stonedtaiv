@@ -7,7 +7,7 @@
     "build": "vue-cli-service build"
   },
   "dependencies": {
-    "apexcharts": "^3.22.2",
+    "apexcharts": "^4.0.0",
     "axios": "^1.2.0",
     "core-js": "^3.6.5",
     "echarts": "^5.4.0",

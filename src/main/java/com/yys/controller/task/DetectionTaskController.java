@@ -58,7 +58,12 @@ public class DetectionTaskController {
 
     @GetMapping("/getDetectionTask")
     public String getDetectionTask(String Id){
-        return JSON.toJSONString(detectionTaskService.selectDetectiontask(Id));
+        DetectionTask task = detectionTaskService.selectDetectiontask(Id);
+        if (task != null) {
+            return JSON.toJSONString(Result.success("查询成功", 1, task));
+        } else {
+            return JSON.toJSONString(Result.error(404, "未找到对应的任务", 0, null));
+        }
     }
 }
 

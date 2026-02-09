@@ -71,6 +71,7 @@ public class DetectionTaskServiceImpl extends ServiceImpl<DetectionTaskMapper, D
 
     @Override
     public DetectionTask selectDetectiontask(String id) {
-        return this.getById(id);
+        // 使用关联查询方法，同时获取摄像头的videoStreaming和zlmUrl信息
+        return this.baseMapper.selectDetectionTaskWithCameraInfo(id);
     }
 }

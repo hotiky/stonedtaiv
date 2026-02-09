@@ -8,7 +8,7 @@ import java.util.Map;
 public interface StreamService {
 
     // 启动视频流
-    String startStream(String[] rtspUrls,String zlmUrls,  String[] modelPaths,String taskId,Integer frameSelect ,String frameBoxs,Integer intervaltime,Integer frameInterval) ;
+    String startStream(String rtspUrl,String zlmUrls,  String[] modelPaths,String taskId,Integer frameSelect ,String frameBoxs,Integer intervaltime,Integer frameInterval) ;
 
     // 停止视频流
     String stopStream(String name);

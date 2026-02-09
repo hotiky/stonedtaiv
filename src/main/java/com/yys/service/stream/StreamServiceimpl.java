@@ -20,6 +20,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,7 @@ import java.util.Map;
 @Service
 public class StreamServiceimpl implements StreamService {
 
-    private static final Logger logger = LoggerFactory.getLogger(StreamServiceimpl.class);
+    private static final Logger log = LoggerFactory.getLogger(StreamServiceimpl.class);
 
     @Value("${stream.python-url}")
     private String pythonUrl;
@@ -39,13 +40,16 @@ public class StreamServiceimpl implements StreamService {
 
 
     @Override
-    public String startStream(String[] rtspUrls,String zlmUrls, String[] labels, String taskId, Integer frameSelect,
+    public String startStream(String rtspUrl,String zlmUrl, String[] labels, String taskId, Integer frameSelect,
                               String frameBoxs, Integer intervalTime,Integer frameInterval) {
         String url = pythonUrl + "/start_stream";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        String rtspUrl = rtspUrls[0];
+        // 记录调用参数
+        log.info("开始调用Python端启动视频流服务");
+        log.info("调用参数: rtsp_url={}, zlm_url={}, labels={}, task_id={}, frame_select={}, frame_boxs={}, interval_time={}, frame_interval={}",
+                rtspUrl, zlmUrl, Arrays.toString(labels), taskId, frameSelect, frameBoxs, intervalTime, frameInterval);
 
         // 将 frameBoxs 从字符串转换为数组格式（需要确保传入的 frameBoxs 是合法的 JSON 字符串）
         String formattedFrameBoxs;
@@ -54,25 +58,53 @@ public class StreamServiceimpl implements StreamService {
             ObjectMapper objectMapper = new ObjectMapper();
             frameBoxList = objectMapper.readValue(frameBoxs, new TypeReference<List<List<Float>>>() {});
             formattedFrameBoxs = objectMapper.writeValueAsString(frameBoxList);
+            log.debug("frameBoxs解析成功: {}", formattedFrameBoxs);
         } catch (JsonProcessingException e) {
+            log.error("frameBoxs格式错误，无法解析为数组: {}", frameBoxs, e);
             throw new IllegalArgumentException("frameBoxs 格式错误，无法解析为数组: " + frameBoxs, e);
         }
 
-
         JSONObject json = new JSONObject();
-        json.put("rtsp_urls", rtspUrl.toString());
-        json.put("zlm_url", zlmUrls);
-        json.put("labels",labels);
+        json.put("rtsp_url", rtspUrl);
+        json.put("zlm_url", zlmUrl);
+        json.put("labels", labels);
         json.put("frame_select", frameSelect);
         json.put("frame_boxs", frameBoxList);
         json.put("interval_time", intervalTime);
         json.put("frame_interval", frameInterval);
         json.put("task_id", taskId);
 
-        System.out.println(json.toJSONString());
+        log.debug("发送到Python端的完整JSON数据: {}", json.toJSONString());
 
         HttpEntity<String> request = new HttpEntity<>(json.toJSONString(), headers);
-        return restTemplate.postForObject(url, request, String.class);
+        
+        try {
+            String response = restTemplate.postForObject(url, request, String.class);
+            log.info("Python端返回结果: {}", response);
+            
+            // 解析返回结果判断是否启动成功
+            try {
+                JSONObject responseJson = JSON.parseObject(response);
+                String threadName = responseJson.getString("thread_name");
+//                Boolean success = responseJson.getBoolean("success");
+//                String message = responseJson.getString("message");
+                if (threadName != null && !threadName.isEmpty()){
+                    log.info("视频流启动成功，线程名称: {}", threadName);
+                }
+//                if (Boolean.TRUE.equals(success) && threadName != null && !threadName.isEmpty()) {
+//                    log.info("视频流启动成功，线程名称: {}, 消息: {}", threadName, message);
+//                } else {
+//                    log.warn("视频流启动可能失败，success: {}, thread_name: {}, message: {}", success, threadName, message);
+//                }
+            } catch (Exception e) {
+                log.warn("无法解析Python端返回的JSON格式，原始返回: {}", response, e);
+            }
+            
+            return response;
+        } catch (Exception e) {
+            log.error("调用Python端/start_stream接口失败，URL: {}, 参数: {}", url, json.toJSONString(), e);
+            throw new RuntimeException("调用Python服务失败: " + e.getMessage(), e);
+        }
     }
 
 
@@ -82,10 +114,42 @@ public class StreamServiceimpl implements StreamService {
         String url = pythonUrl + "/stop_stream/";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        
+        // 记录停止请求参数
+        log.info("开始调用Python端停止视频流服务");
+        log.info("停止参数: thread_name={}", name);
+        
         // 正确构建JSON字符串
         String json = "{\"name\":\"" + name + "\"}";
+        log.debug("发送到Python端的停止请求JSON: {}", json);
+        
         HttpEntity<String> request = new HttpEntity<>(json, headers);
-        return restTemplate.postForObject(url, request, String.class);
+        
+        try {
+            String response = restTemplate.postForObject(url, request, String.class);
+            log.info("Python端停止返回结果: {}", response);
+            
+            // 解析返回结果判断是否停止成功
+            try {
+                JSONObject responseJson = JSON.parseObject(response);
+                Boolean success = responseJson.getBoolean("success");
+                String message = responseJson.getString("message");
+                String threadName = responseJson.getString("thread_name");
+                
+                if (Boolean.TRUE.equals(success)) {
+                    log.info("视频流停止成功，线程名称: {}, 消息: {}", threadName, message);
+                } else {
+                    log.warn("视频流停止可能失败，success: {}, thread_name: {}, message: {}", success, threadName, message);
+                }
+            } catch (Exception e) {
+                log.warn("无法解析Python端返回的JSON格式，原始返回: {}", response, e);
+            }
+            
+            return response;
+        } catch (Exception e) {
+            log.error("调用Python端/stop_stream接口失败，URL: {}, 参数: {}, 线程名称: {}", url, json, name, e);
+            throw new RuntimeException("调用Python停止服务失败: " + e.getMessage(), e);
+        }
     }
 
     @SneakyThrows

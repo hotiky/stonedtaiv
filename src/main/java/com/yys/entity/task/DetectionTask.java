@@ -155,4 +155,19 @@ public class DetectionTask {
      */
     @TableField("set_time")
     private Integer setTime;
+
+    @TableField(exist = false)
+    private String cameraGroupName;
+
+    @TableField(exist = false)
+    private String videoStreaming;
+
+    @TableField(exist = false)
+    private String zlmUrl;
+
+    @TableField(exist = false)
+    private Integer zlmId;
+
+    @TableField(exist = false)
+    private String modelName;
 }

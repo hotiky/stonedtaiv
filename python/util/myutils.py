@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import cv2
@@ -5,7 +6,7 @@ import time
 
 
 from rabbitmq.rabbitmq_utils import send_to_rabbitmq, send_to_the_rabbitmq
-
+logging.basicConfig(level=logging.INFO,format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 def split_string(model_paths):
     if not isinstance(model_paths, (list, tuple)):
@@ -28,16 +29,32 @@ def create_video_writer(frame_width, frame_height, index, fourcc, fps, first_fra
 
     return video_writer, video_filename, image_filename
 
-def setup_rtsp_streams(rtsp_urls):
-    cap_objects = [cv2.VideoCapture(rtsp_url) for rtsp_url in rtsp_urls]
+def setup_rtsp_streams(rtsp_url):
+    logging.info(f"📡 正在初始化RTSP视频流: {rtsp_url}")
+    cap_object = cv2.VideoCapture(rtsp_url)
     cap_properties = []
-    for cap in cap_objects:
-        if not cap.isOpened():
-            raise IOError("无法打开RTSP流")
-        frame_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-        frame_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        cap_properties.append((frame_width, frame_height))
-    return cap_objects, cap_properties
+    
+    # 直接处理单个VideoCapture对象，而不是尝试迭代
+    if not cap_object.isOpened():
+        error_msg = "❌ 无法打开RTSP流"
+        logging.error(error_msg)
+        raise IOError(error_msg)
+    
+    # 获取流属性
+    frame_width = int(cap_object.get(cv2.CAP_PROP_FRAME_WIDTH))
+    frame_height = int(cap_object.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = cap_object.get(cv2.CAP_PROP_FPS)
+    buffer_size = cap_object.get(cv2.CAP_PROP_BUFFERSIZE)
+    
+    cap_properties.append((frame_width, frame_height))
+    
+    logging.info("📹 视频流属性:")
+    logging.info(f"   • 分辨率: {frame_width}x{frame_height}")
+    logging.info(f"   • 帧率: {fps:.2f} FPS")
+    logging.info(f"   • 缓冲区大小: {buffer_size}")
+    logging.info(f"   • 流状态: 已成功打开 ✅")
+    
+    return cap_object, cap_properties
 
 def show_frame(frame, display_width, display_height, i):
     resized_frame = cv2.resize(frame, (display_width, display_height))

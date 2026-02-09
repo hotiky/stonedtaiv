@@ -42,9 +42,9 @@ public class ModelPlanServiceImpl extends ServiceImpl<ModelPlanMapper, ModelPlan
     public List<ModelPlan> getMainMsgList(String scene, String keyword) {
         LambdaQueryWrapper<ModelPlan> queryWrapper = new LambdaQueryWrapper<>();
         
-        // 如果scene不为空，则添加场景查询条件
+        // 如果scene不为空，则添加场景查询条件（使用模糊匹配）
         if (scene != null && !scene.isEmpty()) {
-            queryWrapper.eq(ModelPlan::getScene, scene);
+            queryWrapper.like(ModelPlan::getScene, scene);
         }
         
         // 如果keyword不为空，则添加关键词查询条件（模糊查询modelName）

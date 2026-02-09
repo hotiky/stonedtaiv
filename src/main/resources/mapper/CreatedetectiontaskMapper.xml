@@ -108,6 +108,15 @@
         WHERE
             id = #{id}
     </select>
+    
+    <select id="selecttaskTagging" resultType="java.lang.String">
+        SELECT
+            task_tagging
+        FROM
+            detection_task
+        WHERE
+            id = #{Id}
+    </select>
 
     <update id="toupdateDetectiontask">
         UPDATE detection_task

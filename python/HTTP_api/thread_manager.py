@@ -21,12 +21,12 @@ def generate_random_name():
 def generate_random_process_id():
     return str(int(time.time() * 1000))
 
-def start_thread(rtsp_urls, labels, taskId):
+def start_thread(rtsp_url, labels, taskId):
     name = generate_random_name()
     stop_event = threading.Event()
-    thread = threading.Thread(target=process_video_stream, args=(name, rtsp_urls, labels, stop_event, taskId))
+    thread = threading.Thread(target=process_video_stream, args=(name, rtsp_url, labels, stop_event, taskId))
     threads[name] = {"thread": thread, "stop_event": stop_event}
-    thread_data[name] = {"rtsp_urls": rtsp_urls, "model_paths": labels}
+    thread_data[name] = {"rtsp_url": rtsp_url, "model_paths": labels}
     thread.start()
     return name
 
@@ -38,7 +38,7 @@ def start_frame_thread(rtsp_url, zlm_url,labels, taskId, frame_boxs, frame_selec
         args=(name, rtsp_url, zlm_url, labels, stop_event, taskId, frame_boxs, frame_select, interval_time, frame_interval)
     )
     threads[name] = {"thread": thread, "stop_event": stop_event}
-    thread_data[name] = {"rtsp_urls": rtsp_url, "labels": labels}
+    thread_data[name] = {"rtsp_url": rtsp_url, "labels": labels}
     thread.start()  # 启动线程
     return name  # 返回线程名称
 
@@ -72,7 +72,7 @@ def get_thread_status(thread_name):
                 "status": "running",
                 "details": {
                     "name": thread_name,
-                    "rtsp_urls": thread_data.get(thread_name, {}).get("rtsp_urls"),
+                    "rtsp_url": thread_data.get(thread_name, {}).get("rtsp_url"),
                     "model_paths": thread_data.get(thread_name, {}).get("model_paths")
                 }
             }
@@ -83,7 +83,7 @@ def get_thread_status(thread_name):
                 "status": "stopped",
                 "details": {
                     "name": thread_name,
-                    "rtsp_urls": thread_data.get(thread_name, {}).get("rtsp_urls"),
+                    "rtsp_url": thread_data.get(thread_name, {}).get("rtsp_url"),
                     "model_paths": thread_data.get(thread_name, {}).get("model_paths")
                 }
             }

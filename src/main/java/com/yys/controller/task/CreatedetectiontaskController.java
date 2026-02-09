@@ -12,6 +12,7 @@ import com.yys.service.model.AiModelService;
 import com.yys.service.stream.StreamService;
 import com.yys.service.task.CreatedetectiontaskService;
 import com.yys.service.task.DetectionTaskService;
+import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +32,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/createdetectiontask")
 @CrossOrigin
+@Slf4j
 public class CreatedetectiontaskController {
 
     @Autowired
@@ -110,6 +112,12 @@ public class CreatedetectiontaskController {
     @RequestMapping("/startvideostream")
     public String starttvideostream(String Id) {
         DetectionTask detectionTask = detectionTaskService.getById(Id); // 根据ID获取任务信息
+        
+        // 添加空值检查
+        if (detectionTask == null) {
+            return JSON.toJSONString(Result.error(500, "未找到对应的任务记录", 0, null));
+        }
+        
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
         // 读取数据库，获取摄像头信息
@@ -124,13 +132,28 @@ public class CreatedetectiontaskController {
             fps = camerafps * detectionTask.getSetTime(); // 计算任务的帧率
         }
 
+        // 检查必要字段
+        if (detectionTask.getFrameBoxs() == null || detectionTask.getFrameBoxs().isEmpty()) {
+            return JSON.toJSONString(Result.error(500, "任务框选区域信息为空", 0, null));
+        }
+        
+        if (camera.getVideoStreaming() == null || camera.getVideoStreaming().isEmpty()) {
+            return JSON.toJSONString(Result.error(500, "摄像头视频流地址为空", 0, null));
+        }
+        
+        if (camera.getZlmUrl() == null || camera.getZlmUrl().isEmpty()) {
+            return JSON.toJSONString(Result.error(500, "摄像头ZLM URL为空", 0, null));
+        }
+
         // 转换框选区域坐标
         String box = transformCoordinates(detectionTask.getFrameBoxs(), width, height);
 
         // 获取摄像头的RTSP地址和ZLM URL
-        String[] rtspUrls = new String[1];
-        rtspUrls[0] = camera.getVideoStreaming();
-        String zlmUrl = getZlmUrl(camera.getZlmUrl());
+        String rtspUrl = camera.getVideoStreaming();
+//        String[] rtspUrls = new String[1];
+//        rtspUrls[0] = camera.getVideoStreaming();
+//        String zlmUrl = getZlmUrl(camera.getZlmUrl());
+        String zlmUrl = camera.getZlmUrl();
 
         // 获取任务关联的模型路径
         List<AiModel> list = aiModelService.selectModel(detectionTask.getIds());
@@ -143,7 +166,7 @@ public class CreatedetectiontaskController {
         // 启动视频流检测任务
         DetectionTask task = detectionTaskService.getById(Integer.valueOf(Id));
 
-        String taskTagging = streamService.startStream(rtspUrls, zlmUrl, labels, task.getTaskId(), detectionTask.getFrameSelect(), box, fps, detectionTask.getFrameInterval());
+        String taskTagging = streamService.startStream(rtspUrl, zlmUrl, labels, task.getTaskId(), detectionTask.getFrameSelect(), box, fps, detectionTask.getFrameInterval());
 
         // 解析返回的JSON字符串
         JSONObject jsonObject = new JSONObject(taskTagging);
@@ -169,19 +192,43 @@ public class CreatedetectiontaskController {
      */
     @RequestMapping("/stopvideostream")
     public String stoptvideostream(String Id) {
-        // 获取任务标记
-        String taskTagging = createdetectiontaskService.selecttaskTagging(Id);
-
-        // 停止视频流
-        streamService.stopStream(taskTagging);
-        String endTime = getnowtime();
-        // 更新任务状态为停止
-        int i=createdetectiontaskService.updateDetectiontask(Id,0,endTime);
-        if (i>0){
-            return JSON.toJSONString(Result.success("停止成功",1,null));
+        log.info("开始停止视频流任务，任务ID: {}", Id);
+        
+        // 参数验证
+        if (Id == null || Id.trim().isEmpty()) {
+            log.warn("任务ID为空");
+            return JSON.toJSONString(Result.error(400, "任务ID不能为空", 0, null));
         }
+        
+        try {
+            // 获取任务标记
+            String taskTagging = createdetectiontaskService.selecttaskTagging(Id);
+            log.info("获取到的任务标记: {}", taskTagging);
+            
+            // 验证任务标记是否存在
+            if (taskTagging == null || taskTagging.trim().isEmpty()) {
+                log.warn("任务ID {} 对应的任务标记为空，可能任务未启动或已停止", Id);
+                return JSON.toJSONString(Result.error(400, "任务未启动或任务标记不存在", 0, null));
+            }
 
-        return JSON.toJSONString(Result.success("停止失败",0,null));
+            // 停止视频流
+            String stopResult = streamService.stopStream(taskTagging);
+            log.info("停止视频流服务返回结果: {}", stopResult);
+            
+            String endTime = getnowtime();
+            // 更新任务状态为停止
+            int updateResult = createdetectiontaskService.updateDetectiontask(Id, 0, endTime);
+            if (updateResult > 0) {
+                log.info("任务 {} 状态更新成功，停止时间: {}", Id, endTime);
+                return JSON.toJSONString(Result.success("停止成功", 1, null));
+            } else {
+                log.warn("任务 {} 状态更新失败", Id);
+                return JSON.toJSONString(Result.error(500, "任务状态更新失败", 0, null));
+            }
+        } catch (Exception e) {
+            log.error("停止视频流任务失败，任务ID: {}", Id, e);
+            return JSON.toJSONString(Result.error(500, "停止任务失败: " + e.getMessage(), 0, null));
+        }
     }
 
     /**

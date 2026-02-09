@@ -28,7 +28,7 @@ def autoTask():
             box = transform_coordinates(task['frame_boxs'], width, height)
 
             url = []
-            url.append(camera[0]['video_streaming'])
+            url = camera[0]['video_streaming']
 
             models = select_models(task['ids'])
 
