@@ -16,7 +16,8 @@ export default {
             required: true
         },
         streamId: {
-            type: Number,
+            // 后端可能返回字符串型的 zlmId（例如 C001），这里兼容 Number/String
+            type: [Number, String],
         },
         streamUrl: {
             type: String,
@@ -48,6 +49,8 @@ export default {
         streamUrl: {
             handler(newVal) {
                 if (newVal) {
+                    // 切换流地址时先销毁旧实例，避免重复 attach 导致无法播放/内存泄漏
+                    this.destroyPlayer();
                     if (this.streamId) {
                         try {
                             this.loading = true;

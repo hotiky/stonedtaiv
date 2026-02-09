@@ -174,7 +174,7 @@
 </template>
 
 <script>
-import { getTaskList, getTaskDetail, playTask, pauseTask, deleteTask } from "@/api/task/target";
+import { getTaskList, getTaskDetail, playTask, pauseTask, deleteTask, getCameraList } from "@/api/task/target";
 import baseURL from "@/utils/request";
 import livePlayer from "@/components/livePlayer.vue";
 export default {
@@ -271,7 +271,11 @@ export default {
             taskInfo: {},
             drawerLoading: false,
             streamId: "",
-            streamUrl: ""
+            streamUrl: "",
+            // task detail 接口可能不返回 zlmId；用摄像头列表兜底映射
+            cameraStreamMapLoaded: false,
+            cameraStreamMapLoading: null,
+            cameraStreamMap: {},
         };
     },
     created() {
@@ -283,6 +287,60 @@ export default {
     watch: {},
     computed: {},
     methods: {
+        resolveModelName(taskInfo) {
+            if (!taskInfo) return "";
+
+            if (typeof taskInfo.modelName === "string" && taskInfo.modelName.trim()) {
+                return taskInfo.modelName;
+            }
+
+            if (Array.isArray(taskInfo.aiModels) && taskInfo.aiModels.length > 0) {
+                const models = [];
+                taskInfo.aiModels.forEach((item) => {
+                    if (typeof item === "string" && item) {
+                        models.push(item);
+                        return;
+                    }
+                    if (item && item.modelName) {
+                        models.push(item.modelName);
+                    }
+                });
+                return models.join("，");
+            }
+
+            if (typeof taskInfo.aiModels === "string") {
+                return taskInfo.aiModels;
+            }
+
+            return "";
+        },
+        async ensureCameraStreamMap() {
+            if (this.cameraStreamMapLoaded) return;
+            if (this.cameraStreamMapLoading) return this.cameraStreamMapLoading;
+            try {
+                this.cameraStreamMapLoading = (async () => {
+                    const res = await getCameraList();
+                    if (res && res.code === 200 && Array.isArray(res.data)) {
+                        const map = {};
+                        res.data.forEach((group) => {
+                            const cameras = group && Array.isArray(group.cameras) ? group.cameras : [];
+                            cameras.forEach((camera) => {
+                                // camera.id: 业务摄像头ID；camera.zlmId: 开流用ID；camera.zlmUrl: 播放URL
+                                map[camera.id] = {
+                                    streamId: camera.zlmId,
+                                    streamUrl: camera.zlmUrl,
+                                };
+                            });
+                        });
+                        this.cameraStreamMap = map;
+                        this.cameraStreamMapLoaded = true;
+                    }
+                })();
+                return await this.cameraStreamMapLoading;
+            } finally {
+                this.cameraStreamMapLoading = null;
+            }
+        },
         getTaskList() {
             this.loading = true;
             this.tableData = [];
@@ -293,7 +351,7 @@ export default {
                     this.tableData.forEach(item => {
                         // 接口返回数据中没有 aiModels，移除相关处理
                         // 为了兼容表格显示，给 aiModels 设置一个默认值
-                        item.aiModels = ['死数据待修改接口'];
+                        item.aiModels = [''];
                     })
                     this.totalCount = res.count;
                 }
@@ -313,17 +371,18 @@ export default {
         },
         viewDetail(row) {
             this.loading = true;
+            // 清空一次，确保同一任务重复打开时也会触发 livePlayer 的 streamUrl watch
+            this.streamId = "";
+            this.streamUrl = "";
             getTaskDetail({ Id: row.id }).then(res => {
                 if (res.code == 200) {
                     this.dialogVisible = true;
                     this.taskInfo = res.data;
-                    if (this.taskInfo.aiModels.length > 0) {
-                        var models = [];
-                        this.taskInfo.aiModels.forEach(item => {
-                            models.push(item.modelName);
-                        });
-                        this.taskInfo.aiModels = models.join("，");
-                    }
+
+                    // 详情接口新版本返回 modelName；兼容旧版 aiModels
+                    const modelName = this.resolveModelName(this.taskInfo);
+                    this.taskInfo.modelName = modelName;
+                    this.taskInfo.aiModels = modelName;
 
                     if (this.taskInfo.setTime) {
                         if (this.taskInfo.setTime <= 60) {
@@ -336,13 +395,19 @@ export default {
                     }
 
                     this.$nextTick(async () => {
-                        var dialogWrapElement = document.querySelector(".dialog-wrap");
-                        dialogWrapElement.scrollTo({
-                            top: 0,
-                        });
+                        const dialogWrapElement = document.querySelector(".dialog-wrap");
+                        if (dialogWrapElement && dialogWrapElement.scrollTo) {
+                            dialogWrapElement.scrollTo({ top: 0 });
+                        }
 
-                        this.streamId = this.taskInfo.zlmId;
-                        this.streamUrl = this.taskInfo.zlmUrl;
+                        // 播放信息：优先用任务详情返回的 zlmId/zlmUrl；缺字段时用摄像头列表根据 cameraId 反查
+                        await this.ensureCameraStreamMap();
+                        const fallback = this.cameraStreamMap && this.taskInfo.cameraId
+                            ? this.cameraStreamMap[this.taskInfo.cameraId]
+                            : null;
+
+                        this.streamId = this.taskInfo.zlmId || (fallback ? fallback.streamId : "") || this.taskInfo.cameraId || "";
+                        this.streamUrl = this.taskInfo.zlmUrl || (fallback ? fallback.streamUrl : "") || "";
                     })
 
                 }

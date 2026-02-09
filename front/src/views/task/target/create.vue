@@ -307,8 +307,7 @@ export default {
                             this.form.taskLevel = taskInfo.alertLevel;
                             this.form.model = /,/.test(taskInfo.ids) ? taskInfo.ids = taskInfo.ids.split(",").map((item) => item = JSON.parse(item)) : [JSON.parse(taskInfo.ids)];
                             this.form.email = taskInfo.notificationEmail;
-                            this.form.location[0] = taskInfo.groupName;
-                            this.form.location[1] = taskInfo.cameraId;
+                            this.form.location = [taskInfo.cameraGroupName, taskInfo.cameraId];
                             this.form.detectType = JSON.stringify(taskInfo.frameSelect);
                             this.form.rateLevel = JSON.stringify(taskInfo.frameInterval);
                             if (this.form.detectType == 2) {
@@ -1631,9 +1630,11 @@ export default {
             .box-selection {
                 position: relative;
 
-                video {
+                ::v-deep video {
                     background: #1e1e1e;
                     width: 100%;
+                    height: 400px;
+                    object-fit: contain;
                 }
 
 
